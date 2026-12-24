@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소리사전 Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-card { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active { background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); }
+    .pill-btn { transition: all 0.15s ease; }
+    .pill-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+    .rhyme-card { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
+    .rhyme-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.12); border-color: #c7d2fe; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="소리사전 Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="./mobile_engine.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">소리사전 Pro</h1>
+            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200">Mobile v3.7</span>
+          </div>
+          <p class="text-xs text-slate-500">69,000+ 일상어 우선 라임 · 오프라인 모바일 앱</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button id="openAddWordBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98]">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>단어 추가</span>
+        </button>
+        <button id="openServerModalBtn" type="button" title="파이썬 로컬 서버 연동 상태 확인" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">
+          <span id="serverDot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span id="dbCountBadge">DB 로딩 중...</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+
+    <!-- 검색 카드 -->
+    <section class="glass-card rounded-3xl border border-slate-200/90 p-4 shadow-lg shadow-slate-200/50 sm:p-6">
+      <form id="searchForm" class="flex flex-col gap-3 sm:flex-row">
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            maxlength="20"
+            autocomplete="off"
+            placeholder="단어·활용형·2어절 입력 (예: 위했던, 피워낸, 마지막 순간, 세간, 나무, 별로)"
+            class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-3.5 pl-11 pr-11 text-base font-medium text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+          />
+          <button id="clearBtn" type="button" title="입력 지우기" class="hidden absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <button id="searchBtn" type="submit" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]">
+          <span>소리 분석하기</span>
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </form>
+
+      <div id="errorBanner" class="mt-3 hidden items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A2 2 0 004.62 20h14.76a2 2 0 001.73-3.32l-7.4-12.82a2 2 0 00-3.42 0z" />
+        </svg>
+        <span id="errorText"></span>
+      </div>
+    </section>
+
+    <!-- 결과 메인 영역 -->
+    <div id="resultArea" class="mt-6 hidden space-y-5 fade-in">
+
+      <!-- WORD X-RAY 카드 -->
+      <section class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 px-5 py-5 text-white sm:px-7">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-200">WORD X-RAY</span>
+                <span id="xrayDomain" class="rounded-lg bg-indigo-500/30 px-2.5 py-0.5 text-xs font-semibold text-indigo-100 ring-1 ring-inset ring-indigo-300/30">도메인</span>
+                <span id="xrayStatusBadge" class="rounded-lg bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200 ring-1 ring-inset ring-emerald-300/30">사전 등재</span>
+                <span id="xrayMorphBadge" class="hidden rounded-lg bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200 ring-1 ring-inset ring-amber-300/40"></span>
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-baseline gap-3">
+                <h2 id="xrayWord" class="text-3xl font-extrabold tracking-tight sm:text-4xl">-</h2>
+                <span id="xrayPron" class="rounded-xl bg-white/10 px-3 py-1 font-mono text-base font-semibold text-amber-300 sm:text-lg">[-]</span>
+              </div>
+              <p id="xrayMeaningPreview" class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">-</p>
+            </div>
+            <button id="copyXrayBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>요약 복사</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2어절 자동 분리 원클릭 바 -->
+        <div id="phraseSplitBar" class="hidden border-b border-indigo-100 bg-indigo-50/70 px-5 py-3.5 sm:px-7">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-extrabold text-indigo-800">어절 따로 분석하기</span>
+            <div id="phraseSplitChips" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- X-RAY 음운 지표 -->
+        <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:gap-4 sm:p-6">
+          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
+            <div class="text-[11px] font-semibold text-slate-500">음절 · 구조</div>
+            <div id="xraySyllables" class="mt-1 text-lg font-extrabold text-slate-900">-</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
+            <div class="text-[11px] font-semibold text-slate-500">모음 패턴 (라임 핵)</div>
+            <div id="xrayVowels" class="mt-1 font-mono text-lg font-extrabold text-indigo-600">-</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
+            <div class="text-[11px] font-semibold text-slate-500">받침 구조</div>
+            <div id="xrayCoda" class="mt-1 text-base font-bold text-slate-800">-</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">가창 용이도</span>
+              <span id="xrayEase" class="text-sm font-extrabold text-emerald-600">-</span>
+            </div>
+            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div id="xrayEaseBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 탭 네비게이션 -->
+      <nav class="flex flex-wrap gap-2 rounded-2xl bg-slate-200/70 p-1.5" aria-label="분석 탭">
+        <button type="button" data-tab="rhyme" class="tab-btn active flex-1 rounded-xl px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm">유사 발음 · 연음</button>
+        <button type="button" data-tab="sentence" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">구어체 가사 문장</button>
+        <button type="button" data-tab="phoneme" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">자음 · 모음 탐색</button>
+        <button type="button" data-tab="meaning" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">뜻풀이 · 활용</button>
+        <button type="button" data-tab="vault" class="tab-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">
+          <span>내 저장함</span>
+          <span id="vaultCountBadge" class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: 유사 발음 · 연음 라임 / 활용 동적 라임 / 2어절 부분 치환 -->
+      <section id="panel-rhyme" class="space-y-5">
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 id="rhymeTitle" class="text-sm font-extrabold text-slate-800">유사 발음 · 연음 매칭</h3>
+              <span id="rhymeCountBadge" class="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">0개</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <label for="rhymeMinScore" class="text-xs font-semibold text-slate-500">최소 유사도</label>
+              <input id="rhymeMinScore" type="range" min="70" max="92" step="1" value="75" class="h-1.5 w-28 cursor-pointer accent-indigo-600" />
+              <span id="rhymeMinScoreVal" class="min-w-[3.2rem] rounded-lg bg-indigo-50 px-2 py-1 text-center text-xs font-extrabold text-indigo-700">75점+</span>
+            </div>
+          </div>
+
+          <!-- 2어절 부분 음운 치환 필터 (2어절 분석 시에만 노출) -->
+          <div id="phraseSwapFilter" class="mt-4 hidden flex-wrap gap-1.5">
+            <button type="button" data-swap="all" class="pill-btn active rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold">전체 치환</button>
+            <button type="button" data-swap="first" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">앞단어 음운 치환</button>
+            <button type="button" data-swap="second" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">뒷단어 음운 치환</button>
+          </div>
+
+          <!-- 분위기·의미 도메인 필터 (단일어·활용형 분석 시 노출) -->
+          <div id="rhymeMoodFilter" class="mt-4 flex flex-wrap items-center gap-1.5">
+            <span class="mr-1 text-[11px] font-bold text-slate-400">분위기 결</span>
+            <button type="button" data-mood="all" class="pill-btn active rounded-xl border border-slate-200 px-2.5 py-1 text-xs font-bold">전체</button>
+            <button type="button" data-mood="emotion" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">감성·서정</button>
+            <button type="button" data-mood="nature" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">자연·빛</button>
+            <button type="button" data-mood="timespace" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">시간·공간</button>
+            <button type="button" data-mood="daily" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">일상·생활</button>
+            <button type="button" data-mood="speech" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">발화·관계</button>
+            <button type="button" data-mood="verb" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">동사·활용</button>
+          </div>
+
+          <div id="rhymeGrid" class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 구어체 가사 문장 -->
+      <section id="panel-sentence" class="hidden space-y-5">
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">도메인 맞춤 구어체 가사 문장</h3>
+              <p class="text-xs text-slate-500">품사·활용형·2어절 구조와 받침 조사를 자동 검증해 자연스러운 가사로 생성합니다.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="sentenceToneFilter">
+              <button type="button" data-tone="all" class="pill-btn active rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold">전체</button>
+              <button type="button" data-tone="dawn" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">새벽·독백</button>
+              <button type="button" data-tone="echo" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">대화·여운</button>
+              <button type="button" data-tone="daily" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">구어체·일상</button>
+              <button type="button" data-tone="hook" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">리듬·내부라임</button>
+            </div>
+          </div>
+          <div id="sentenceList" class="mt-5 grid grid-cols-1 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 자음 · 모음 탐색 -->
+      <section id="panel-phoneme" class="hidden space-y-5">
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+          <div id="phonemeSummary" class="mb-5 rounded-2xl bg-indigo-50/70 p-4 text-sm text-indigo-950 ring-1 ring-inset ring-indigo-200/70"></div>
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div>
+              <h3 class="mb-3 flex items-center justify-between text-sm font-extrabold text-slate-800">
+                <span>같은 모음 뼈대 (모음 라임)</span>
+                <span id="sameVowelCount" class="text-xs font-semibold text-indigo-600">0</span>
+              </h3>
+              <div id="sameVowelGrid" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="mb-3 flex items-center justify-between text-sm font-extrabold text-slate-800">
+                <span>같은 초성 리듬 (두운)</span>
+                <span id="sameChosungCount" class="text-xs font-semibold text-violet-600">0</span>
+              </h3>
+              <div id="sameChosungGrid" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="mb-3 flex items-center justify-between text-sm font-extrabold text-slate-800">
+                <span>같은 끝음절 (각운)</span>
+                <span id="endSyllableCount" class="text-xs font-semibold text-emerald-600">0</span>
+              </h3>
+              <div id="endSyllableGrid" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 뜻풀이 · 연어 · 활용 -->
+      <section id="panel-meaning" class="hidden space-y-5">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+            <h3 class="text-sm font-extrabold text-slate-900">핵심 뜻풀이 및 뉘앙스</h3>
+            <ul id="meaningList" class="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-700"></ul>
+            <h4 class="mt-6 text-xs font-bold uppercase tracking-wider text-slate-400">발음 음운 변동 추적</h4>
+            <div id="phonologyTraceList" class="mt-2 flex flex-wrap gap-2"></div>
+          </div>
+          <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+            <h3 class="text-sm font-extrabold text-slate-900">자연스러운 연어 (Collocation)</h3>
+            <div id="collocationList" class="mt-3 flex flex-wrap gap-2"></div>
+            <h3 class="mt-6 text-sm font-extrabold text-slate-900">조사 · 어미 활용 칩</h3>
+            <div id="formChipsList" class="mt-3 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 내 저장함 (즐겨찾기 + 직접 추가한 단어 · 추후 SQLite 연동) -->
+      <section id="panel-vault" class="hidden space-y-5">
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">즐겨찾기한 라임 · 가사 구절</h3>
+              <p class="text-xs text-slate-500">마음에 드는 라임 카드나 문장의 ★ 버튼을 눌러 모아두고 바로 복사할 수 있습니다.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="copyAllFavBtn" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-indigo-600 hover:text-white">전체 복사</button>
+              <button id="exportVaultBtn" type="button" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-800 hover:text-white">JSON 백업</button>
+            </div>
+          </div>
+          <div id="vaultFavList" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">내가 직접 추가한 단어장</h3>
+              <p class="text-xs text-slate-500">추가한 단어는 즉시 발음·라임 검색 인덱스에 반영됩니다.</p>
+            </div>
+            <button id="vaultAddWordBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">
+              <span>+ 새 단어 등록</span>
+            </button>
+          </div>
+          <div id="vaultCustomWordsList" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+          <div class="mt-5 flex items-start gap-2.5 rounded-2xl bg-indigo-50/70 p-3.5 text-xs leading-relaxed text-indigo-900 ring-1 ring-inset ring-indigo-200/70">
+            <span class="mt-0.5 shrink-0 font-extrabold text-indigo-600">TIP</span>
+            <span>현재는 브라우저 저장소(프리뷰 모드)에 보관되며, OK 후 파이썬 로컬 서버(<code class="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">app.py</code> + <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-[11px]">sorisajeon.db</code>)를 띄우면 SQLite DB로 그대로 이어집니다.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 모달 1: 내 단어 추가 -->
+  <div id="addWordModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">내 단어 사전에 추가</h3>
+          <p class="mt-0.5 text-xs text-slate-500">등록 즉시 유사 발음 · 자모 라임 검색에 반영됩니다.</p>
+        </div>
+        <button id="closeAddWordBtn" type="button" class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addWordForm" class="mt-4 space-y-4">
+        <div>
+          <label for="newWordInput" class="block text-xs font-bold text-slate-700">추가할 한글 단어</label>
+          <input id="newWordInput" type="text" maxlength="10" autocomplete="off" placeholder="예: 윤슬, 아지랑이, 속삭임" class="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10" />
+          <div class="mt-1.5 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">자동 표준 발음 미리보기</span>
+            <span id="newWordPronPreview" class="font-mono font-bold text-indigo-600">[-]</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="newWordDomain" class="block text-xs font-bold text-slate-700">분위기 · 도메인</label>
+          <select id="newWordDomain" class="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:bg-white">
+            <option value="감정·내면">감정·내면</option>
+            <option value="시간·공간">시간·공간</option>
+            <option value="자연·계절">자연·계절</option>
+            <option value="빛·색·소리">빛·색·소리</option>
+            <option value="일상·사물">일상·사물</option>
+            <option value="신체·감각">신체·감각</option>
+            <option value="발화·관계">발화·관계</option>
+            <option value="도시·생활">도시·생활</option>
+            <option value="음식·미각">음식·미각</option>
+            <option value="추상·사고">추상·사고</option>
+            <option value="일상·부사">일상·부사</option>
+            <option value="동사·표현">동사·표현</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newWordMeaning" class="block text-xs font-bold text-slate-700">한 줄 뜻풀이 (선택)</label>
+          <input id="newWordMeaning" type="text" maxlength="80" autocomplete="off" placeholder="예: 햇빛이나 달빛에 비치어 반짝이는 잔물결" class="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:bg-white" />
+        </div>
+
+        <p id="addWordError" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelAddWordBtn" type="button" class="rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200">취소</button>
+          <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">사전에 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 2: 파이썬 로컬 서버(방식 B) 연동 상태 -->
+  <div id="serverModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">엔진 · Python 서버 연동 (방식 B)</h3>
+          <p class="mt-0.5 text-xs text-slate-500">이 화면 그대로 FastAPI + kiwipiepy + SQLite 백엔드에 연결됩니다.</p>
+        </div>
+        <button id="closeServerModalBtn" type="button" class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-200/80">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-500">현재 동작 모드</span>
+            <span id="serverModeLabel" class="rounded-lg bg-indigo-100 px-2.5 py-1 font-extrabold text-indigo-700">오프라인 프리뷰 엔진 (HTML)</span>
+          </div>
+          <div class="mt-3">
+            <label for="serverUrlInput" class="block text-xs font-bold text-slate-700">로컬 FastAPI 서버 주소</label>
+            <div class="mt-1.5 flex gap-2">
+              <input id="serverUrlInput" type="text" value="http://localhost:8000" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500" />
+              <button id="testServerBtn" type="button" class="shrink-0 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-600">연결 테스트</button>
+            </div>
+            <p id="serverTestMsg" class="mt-2 hidden rounded-xl px-3 py-2 text-xs font-semibold"></p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/80 p-4">
+          <div class="text-xs font-extrabold text-slate-800">연동 예정 API 규격 (OK 후 생성될 app.py)</div>
+          <ul class="mt-2.5 space-y-1.5 font-mono text-[11px] text-slate-600">
+            <li class="flex items-center gap-2"><span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-700">GET</span><span>/api/health — 서버 상태 &amp; SQLite 총 단어 수</span></li>
+            <li class="flex items-center gap-2"><span class="rounded bg-emerald-100 px-1.5 py-0.5 font-bold text-emerald-700">GET</span><span>/api/analyze?q=단어 — Kiwi 형태소·라임·2어절 분석</span></li>
+            <li class="flex items-center gap-2"><span class="rounded bg-indigo-100 px-1.5 py-0.5 font-bold text-indigo-700">POST</span><span>/api/words — 내 단어 SQLite 영구 등록</span></li>
+            <li class="flex items-center gap-2"><span class="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-700">CRUD</span><span>/api/favorites — 즐겨찾기 라임·구절 동기화</span></li>
+          </ul>
+        </div>
+
+        <div class="flex justify-between gap-2">
+          <button id="switchOfflineBtn" type="button" class="rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">프리뷰 모드 유지</button>
+          <button id="doneServerModalBtn" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 복사 완료 토스트 -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white opacity-0 shadow-xl transition-all duration-200">
+    <span id="toastMsg">복사되었습니다</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. 한글 자모 분해 · 결합 · 표준 발음 변환 · 음운 유사도 핵심 엔진
+       * ===================================================================== */
+      const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+      const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const CHO_I = Object.fromEntries(CHO.map((c, i) => [c, i]));
+      const JUNG_I = Object.fromEntries(JUNG.map((v, i) => [v, i]));
+      const JONG_I = Object.fromEntries(JONG.map((j, i) => [j, i]));
+
+      const DOUBLE_JONG = {
+        'ㄳ':['ㄱ','ㅆ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],
+        'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅆ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅆ']
+      };
+      const CODA_REP = {
+        '':'','ㄱ':'ㄱ','ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㄺ':'ㄱ','ㄴ':'ㄴ','ㄵ':'ㄴ','ㄶ':'ㄴ',
+        'ㄷ':'ㄷ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ',
+        'ㄹ':'ㄹ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㅀ':'ㄹ','ㅁ':'ㅁ','ㄻ':'ㅁ',
+        'ㅂ':'ㅂ','ㅍ':'ㅂ','ㅄ':'ㅂ','ㄿ':'ㅂ','ㅇ':'ㅇ'
+      };
+      const ASPIRATE = { 'ㄱ':'ㅋ','ㄷ':'ㅌ','ㅂ':'ㅍ','ㅈ':'ㅊ' };
+      const TENSE = { 'ㄱ':'ㄲ','ㄷ':'ㄸ','ㅂ':'ㅃ','ㅅ':'ㅆ','ㅈ':'ㅉ' };
+
+      const wSplit = (s) => s.trim().split(/\s+/).filter(Boolean);
+      const extractPureHangul = (t) => String(t || '').replace(/[^가-힣]/g, '');
+      const cleanHangulWithSpaces = (t) => String(t || '').replace(/[^가-힣\s]/g, '').replace(/\s+/g, ' ').trim();
+
+      function decomposeChar(ch) {
+        const code = ch.charCodeAt(0);
+        if (code < 0xAC00 || code > 0xD7A3) return null;
+        const o = code - 0xAC00;
+        return { cho: CHO[Math.floor(o / 588)], jung: JUNG[Math.floor((o % 588) / 28)], jong: JONG[o % 28] };
+      }
+      function composeChar(cho, jung, jong = '') {
+        const ci = CHO_I[cho], ji = JUNG_I[jung], ki = JONG_I[jong] ?? 0;
+        if (ci === undefined || ji === undefined) return '';
+        return String.fromCharCode(0xAC00 + ci * 588 + ji * 28 + ki);
+      }
+      function decomposeWord(word) {
+        const p = extractPureHangul(word), out = [];
+        for (let i = 0; i < p.length; i++) { const d = decomposeChar(p[i]); if (d) out.push(d); }
+        return out;
+      }
+
+      function toPronunciationDetailed(word) {
+        const syls = decomposeWord(word);
+        if (!syls.length) return { pron: '', traces: [], syls: [] };
+        const traces = [];
+        for (let i = 0; i < syls.length - 1; i++) {
+          const cur = syls[i], nxt = syls[i + 1];
+          if (!cur.jong) continue;
+          if ((cur.jong === 'ㅎ' || cur.jong === 'ㄶ' || cur.jong === 'ㅀ') && nxt.cho === 'ㅇ') {
+            cur.jong = cur.jong === 'ㅎ' ? '' : (cur.jong === 'ㄶ' ? 'ㄴ' : 'ㄹ');
+            traces.push('ㅎ 탈락'); continue;
+          }
+          if ((cur.jong === 'ㅎ' || cur.jong === 'ㄶ' || cur.jong === 'ㅀ') && ASPIRATE[nxt.cho]) {
+            nxt.cho = ASPIRATE[nxt.cho];
+            cur.jong = cur.jong === 'ㅎ' ? '' : (cur.jong === 'ㄶ' ? 'ㄴ' : 'ㄹ');
+            traces.push('거센소리되기'); continue;
+          }
+          if (nxt.cho === 'ㅎ' && ASPIRATE[CODA_REP[cur.jong]]) {
+            nxt.cho = ASPIRATE[CODA_REP[cur.jong]];
+            cur.jong = (cur.jong === 'ㄺ' || cur.jong === 'ㄼ') ? 'ㄹ' : '';
+            traces.push('거센소리되기'); continue;
+          }
+          if ((cur.jong === 'ㄷ' || cur.jong === 'ㅌ') && nxt.cho === 'ㅇ' && (nxt.jung === 'ㅣ' || nxt.jung === 'ㅕ')) {
+            nxt.cho = cur.jong === 'ㄷ' ? 'ㅈ' : 'ㅊ'; cur.jong = '';
+            traces.push('구개음화'); continue;
+          }
+          if (nxt.cho === 'ㅇ' && cur.jong !== 'ㅇ') {
+            if (DOUBLE_JONG[cur.jong]) {
+              const [stay, move] = DOUBLE_JONG[cur.jong];
+              cur.jong = stay; nxt.cho = move; traces.push('겹받침 연음');
+            } else {
+              nxt.cho = cur.jong; cur.jong = ''; traces.push('연음 법칙');
+            }
+            continue;
+          }
+          if (cur.jong === 'ㄴ' && nxt.cho === 'ㄹ') { cur.jong = 'ㄹ'; traces.push('유음화'); continue; }
+          if ((cur.jong === 'ㄹ' || cur.jong === 'ㅀ' || cur.jong === 'ㄾ') && nxt.cho === 'ㄴ') {
+            cur.jong = 'ㄹ'; nxt.cho = 'ㄹ'; traces.push('유음화'); continue;
+          }
+          const rep = CODA_REP[cur.jong];
+          if ((nxt.cho === 'ㄴ' || nxt.cho === 'ㅁ') && (rep === 'ㄱ' || rep === 'ㄷ' || rep === 'ㅂ')) {
+            cur.jong = rep === 'ㄱ' ? 'ㅇ' : (rep === 'ㄷ' ? 'ㄴ' : 'ㅁ');
+            traces.push('비음화'); continue;
+          }
+          if ((rep === 'ㅁ' || rep === 'ㅇ') && nxt.cho === 'ㄹ') { nxt.cho = 'ㄴ'; traces.push('비음화'); continue; }
+          if ((rep === 'ㄱ' || rep === 'ㄷ' || rep === 'ㅂ') && TENSE[nxt.cho]) {
+            cur.jong = rep; nxt.cho = TENSE[nxt.cho]; traces.push('경음화'); continue;
+          }
+        }
+        for (let i = 0; i < syls.length; i++) {
+          if (syls[i].jong && CODA_REP[syls[i].jong] !== syls[i].jong) {
+            syls[i].jong = CODA_REP[syls[i].jong]; traces.push('음절 끝소리 규칙');
+          }
+        }
+        return { pron: syls.map((s) => composeChar(s.cho, s.jung, s.jong)).join(''), traces: [...new Set(traces)], syls };
+      }
+
+      const toPronunciation = (w) => toPronunciationDetailed(w).pron;
+      const getVowelPattern = (p) => decomposeWord(p).map((s) => s.jung).join('');
+      const getChosungPattern = (w) => decomposeWord(w).map((s) => s.cho).join('');
+
+      function hasBatchim(w) { const s = decomposeWord(w); return s.length ? s[s.length - 1].jong !== '' : false; }
+      function hasRieulBatchim(w) { const s = decomposeWord(w); return s.length ? s[s.length - 1].jong === 'ㄹ' : false; }
+
+      function attachParticle(word, pair) {
+        const b = hasBatchim(word);
+        const map = {
+          '이/가': b ? '이' : '가', '을/를': b ? '을' : '를', '은/는': b ? '은' : '는',
+          '과/와': b ? '과' : '와', '으로/로': (!b || hasRieulBatchim(word)) ? '로' : '으로',
+          '이나/나': b ? '이나' : '나', '이랑/랑': b ? '이랑' : '랑', '이야/야': b ? '이야' : '야'
+        };
+        return word + (map[pair] || '');
+      }
+
+      function evaluateSingingEase(pron) {
+        const syls = decomposeWord(pron);
+        if (!syls.length) return { score: 80, label: '보통' };
+        let score = 92;
+        syls.forEach((s) => {
+          if (['ㄲ','ㄸ','ㅃ','ㅆ','ㅉ'].includes(s.cho)) score -= 5;
+          if (['ㄱ','ㄷ','ㅂ'].includes(s.jong)) score -= 4;
+          if (['ㄴ','ㄹ','ㅁ','ㅇ'].includes(s.jong)) score += 2;
+          if (s.jong === '') score += 3;
+          if (['ㅏ','ㅓ','ㅗ','ㅜ','ㅣ','ㅐ','ㅔ'].includes(s.jung)) score += 1;
+        });
+        score = Math.max(55, Math.min(99, Math.round(score)));
+        return { score, label: score >= 88 ? '매우 부드러움' : score >= 78 ? '부드러움' : score >= 68 ? '리듬감 있음' : '타격감 강함' };
+      }
+
+      /* =====================================================================
+       * 2. 13,000+ 오프라인 한국어 사전 DB 구축 (10대 도메인 · 동물 · 사물 · 작사어 · 활용형)
+       * ===================================================================== */
+      const LEXICON_BY_DOMAIN = {
+        '감정·내면': wSplit(`
+          사랑 이별 그리움 외로움 설렘 미련 후회 진심 위로 안도 행복 슬픔 아픔 상처 눈물 웃음 미소 한숨 고독 공허 허무
+          불안 걱정 두려움 분노 미움 질투 원망 서운함 섭섭함 억울함 답답함 막막함 먹먹함 아득함 애틋함 간절함 다정함
+          따뜻함 포근함 차가움 서늘함 쓸쓸함 고요함 평온함 편안함 자유 해방 감동 감사 고마움 미안함 죄책감 부끄러움
+          자존심 자존감 자신감 용기 희망 기대 실망 좌절 포기 체념 인내 끈기 열정 욕심 욕망 갈망 동경 존경 연민
+          마음 심장 가슴 영혼 정신 감정 기분 느낌 여운 기억 추억 망각 환상 착각 진실 거짓 비밀 상념 고민 갈등 방황
+          위안 격려 응원 축복 기도 소원 바람 꿈 꿈결 낭만 순수 짝사랑 첫사랑 끝사랑 풋사랑 애정 호감 정성 배려
+          솔직함 담담함 덤덤함 차분함 무심함 냉정함 성숙함 순진함 서투름 어색함 익숙함 낯섦 허전함 상실감 배신감
+          소외감 소속감 성취감 만족감 행복감 충만감 안정감 긴장감 부담감 피로감 무력감 조급함 초조함 흥분 희열 감격
+          놀람 충격 당황 혼란 의심 믿음 신뢰 확신 의지 결심 각오 다짐 맹세 약속 신념 가치관 본능 직감 예감 육감 영감
+          감수성 감성 이성 지성 야망 집착 관용 용서 화해 이해 공감 연대 우정 의리 애증 애착 자책 자부심 결핍 공백
+          빈자리 빈방 빈손 비애 애수 근심 시름 번민 고뇌 시련 역경 난관 고비 파란만장 응어리 앙금 생채기 균열 틈
+          잔해 파편 조각 신기루 물거품 파문 여파 갈증 향수 연모 사모 흐느낌 눈시울 아련함 아릿함 쓰라림 벅참 설움
+          별생각 속상함 서러움 씁쓸함 찝찝함 개운함 후련함 통쾌함 뿌듯함 뭉클함 애잔함 짜증 울컥함 허탈함 소확행
+          힐링 치유 안식 평화 적막 정적 여백 숨통 여유 느긋함 조바심 권태 권태기 호기심 재미 즐거움 기쁨 반가움
+          나눔 채움 비움 배움 이룸 부름 오름 다름 울음 걸음 어둠 외침 떨림 끌림 어울림 기다림 돌봄 움직임 망설임 서성임 다툼
+        `),
+        '시간·공간': wSplit(`
+          영원 순간 찰나 하루 어제 오늘 내일 모레 새벽 아침 오전 정오 오후 낮 저녁 해질녘 노을 밤 자정 심야 한밤중
+          봄 여름 가을 겨울 계절 환절기 장마철 초봄 늦봄 초여름 한여름 초가을 늦가을 초겨울 한겨울 주말 평일 휴일
+          연휴 명절 설날 추석 크리스마스 생일 기념일 월요일 화요일 수요일 목요일 금요일 토요일 일요일 과거 현재 미래
+          옛날 요즘 최근 평생 일생 여생 청춘 어린시절 학창시절 시대 세기 연대 세월 시간 시각 일분 일초 한시간 반나절
+          며칠 일주일 보름 한달 일년 십년 백년 천년 마지막 처음 다음 나날 마감 기한 일정 스케줄 타이밍 주기 간격 틈새
+          계간 일간 주간 월간 연간 막간 기간 구간 중반 초반 후반 전성기 과도기 황금기 그믐 초하루 초저녁 한낮
+          새벽녘 동녘 서녘 황혼녘 해거름 땅거미 어스름 밤기운 새벽공기 출근길 퇴근길 등굣길 산책길 귀갓길 밤길 꽃길
+          눈길 빗길 흙길 돌길 숲길 바닷길 하늘길 철길 기찻길 언덕길 내리막 오르막
+          공간 장소 위치 자리 구석 모퉁이 한가운데 중심 주변 근처 안쪽 바깥쪽 집 방 거실 안방 침실 부엌 주방 욕실
+          베란다 발코니 현관 복도 계단 옥상 다락방 지하실 마당 정원 담장 대문 골목 골목길 길 거리 도로 큰길 샛길
+          오솔길 산책로 가로수길 횡단보도 육교 지하도 터널 다리 광장 공원 놀이터 운동장 학교 교실 강의실 도서관 서점
+          카페 찻집 식당 밥집 빵집 제과점 술집 포장마차 편의점 마트 시장 백화점 약국 병원 의원 치과 한의원 우체국 은행
+          구청 시청 주민센터 경찰서 소방서 법원 세무서 공항 항구 기차역 지하철역 정류장 터미널 주차장 주유소 세탁소
+          미용실 목욕탕 찜질방 헬스장 수영장 영화관 극장 공연장 미술관 박물관 전시관 수족관 동물원 식물원 놀이공원
+          캠핑장 펜션 호텔 게스트하우스 리조트 휴게소 별장 아지트 작업실 연습실 녹음실 스튜디오 사무실 회사 공장 창고
+          농장 과수원 들판 초원 숲 숲속 산 산길 정상 계곡 폭포 강 강변 강가 호수 연못 바다 바닷가 해변 백사장 갯벌
+          방파제 등대 부두 선착장 섬 제주도 서울 부산 대구 인천 광주 대전 울산 한강 한강공원 남산 광화문 명동 홍대
+          강남 성수동 옥탑방 자취방 고시원 기숙사 원룸 아파트 빌라 주택 한옥 텐트 천국 낙원 미로 우주 은하수 행성 궤도
+          종착역 시발역 간이역 승강장 플랫폼 대합실 완행 밤기차 첫차 막차 변두리 가장자리 경계선 문턱 문지방 갈림길
+          길목 징검다리 나루 나루터 대청마루 툇마루 정자 암자 산사 기슭 안식처 은신처 타향 객지 이국
+        `),
+        '자연·계절': wSplit(`
+          하늘 구름 뭉게구름 먹구름 양떼구름 비 소나기 장맛비 이슬비 가랑비 봄비 여름비 가을비 겨울비 빗방울 빗물
+          빗소리 눈 첫눈 함박눈 싸락눈 눈송이 눈꽃 눈보라 서리 성에 이슬 안개 물안개 무지개 햇살 햇빛 햇볕 태양 해
+          일출 일몰 석양 달 보름달 초승달 반달 그믐달 달빛 별 별빛 샛별 북극성 은하 별똥별 유성 밤하늘 새벽하늘
+          바람 산들바람 실바람 봄바람 가을바람 찬바람 강풍 태풍 폭풍 회오리 미풍 해풍 번개 천둥 우박 폭우 가뭄 홍수
+          공기 대기 기온 온도 습도 날씨 기후 미세먼지 황사
+          나무 숲 가지 잎 나뭇잎 이파리 새싹 낙엽 단풍 단풍잎 뿌리 줄기 껍질 나이테 그늘 소나무 잣나무 대나무 은행나무
+          단풍나무 벚나무 버드나무 자작나무 편백나무 동백나무 감나무 밤나무 사과나무 배나무 꽃 꽃잎 꽃봉오리 꽃향기
+          꽃말 꽃다발 화분 화단 벚꽃 매화 개나리 진달래 철쭉 목련 장미 백합 튤립 해바라기 코스모스 국화 동백꽃 수국
+          라일락 라벤더 카네이션 프리지아 수선화 유채꽃 안개꽃 민들레 토끼풀 네잎클로버 강아지풀 갈대 억새 연꽃 수련
+          나팔꽃 들꽃 야생화 풀 잔디 이끼 덩굴 선인장 다육이 허브 로즈마리 바질 민트 쑥 냉이 봄달래 고사리 버섯
+          솔방울 도토리 씨앗 열매 윤슬 아람 가온 나래 가람 미리내 별무리 꽃보라 꽃비 단비 여우비 구름바다 운해
+          물비늘 물그림자 물보라 물결 옹달샘 시냇물 개울물 갯바위 몽돌 해안 해안선 모래알 보리밭 갈대숲 솔밭 풀밭
+          둥지 보금자리 깃털 날갯짓 발자취 그루터기 덤불 수풀 설경 빙판 살얼음 눈밭 오로라 백야 쌍무지개 햇무리 달무리
+          바위 돌 조약돌 자갈 모래 흙 빙하 얼음 고드름 파도 잔물결 거품 물방울 샘물 수평선 지평선 능선 산봉우리
+          강아지 개 진돗개 고양이 길고양이 토끼 햄스터 다람쥐 고슴도치 여우 늑대 곰 호랑이 사자 표범 치타 코끼리 기린
+          하마 코뿔소 얼룩말 사슴 노루 고라니 원숭이 판다 코알라 캥거루 수달 비버 너구리 오소리 소 송아지 말 망아지
+          돼지 양 염소 닭 병아리 오리 거위 새 참새 비둘기 까치 까마귀 제비 갈매기 기러기 두루미 학 백로 독수리 매
+          부엉이 올빼미 뻐꾸기 꾀꼬리 앵무새 펭귄 타조 공작 백조 물고기 금붕어 잉어 연어 고등어 상어 고래 돌고래 물개
+          해달 거북이 악어 개구리 두꺼비 도롱뇽 뱀 도마뱀 공룡 나비 호랑나비 꿀벌 개미 잠자리 매미 귀뚜라미 메뚜기
+          사마귀 무당벌레 사슴벌레 반딧불이 거미 달팽이 지렁이 멍멍이 댕댕이 냥이 야옹이 치와와 말티즈 푸들 비숑
+          포메라니안 시바견 웰시코기 코기 리트리버 골든리트리버 비글 닥스훈트 시츄 불독 퍼그 허스키 사모예드 보더콜리
+          달마시안 삽살개 풍산개 샴고양이 페르시안 러시안블루 먼치킨 스코티시폴드 뱅갈 랙돌 치즈태비 삼색고양이 북극곰
+          반달곰 레서판다 알파카 라마 낙타 미어캣 카피바라 친칠라 기니피그 페럿 족제비 스라소니 재규어 퓨마 사막여우
+          북극여우 하늘다람쥐 프레리독 두더지 박쥐 나무늘보 오리너구리 왈라비 웜뱃 오랑우탄 고릴라 순록 무스 버팔로
+          가젤 조랑말 포니 수리부엉이 딱따구리 물총새 후투티 박새 뱁새 종달새 휘파람새 청둥오리 원앙 고니 황새 펠리컨
+          알바트로스 꿩 공작새 황제펭귄 홍학 플라밍고 벌새 모란앵무 왕관앵무 범고래 혹등고래 벨루가 상괭이 매너티
+          백상아리 고래상어 가오리 만타가오리 장어 해마 복어 개복치 흰동가리 구피 베타 송어 빙어 도미 광어 우럭 연어
+          문어 대왕오징어 킹크랩 랍스터 꽃새우 성게 해삼 불가사리 말미잘 산호 해파리 다슬기 가리비 꼬막 바다거북
+          이구아나 게코 청개구리 우파루파 장수하늘소 제비나비 고추잠자리 소금쟁이 베짱이 유니콘 페가수스 드래곤 봉황 불사조
+        `),
+        '빛·색·소리': wSplit(`
+          빛 불빛 불꽃 촛불 등불 가로등 네온사인 형광등 백열등 조명 스탠드 무드등 손전등 랜턴 빛줄기 빛무리 섬광
+          반짝임 아지랑이 그림자 실루엣 음영 명암 여명 황혼 어둠 암흑 칠흑 채광 광채 영롱함 눈부심 투명함 미광 여광
+          잔광 저녁놀 아침놀 잿빛 핏빛 황금빛 은빛 무지개빛 보랏빛 남빛 비취빛 연둣빛 살구빛 호박빛 파스텔 원색 흑백
+          색 색깔 색상 색채 빛깔 톤 빨강 주황 노랑 초록 연두 파랑 하늘색 남색 보라 분홍 핑크 검정 하양 회색 은색 금색
+          갈색 베이지 아이보리 크림색 민트 코랄 버건디 카키 네이비 청록 옥색 쪽빛 불씨 모닥불 장작불 불꽃놀이
+          소리 울림 메아리 잔향 파동 진동 음향 소음 잡음 백색소음 속삭임 중얼거림 콧노래 흥얼거림 노래 가요 팝송 발라드
+          힙합 랩 알앤비 재즈 클래식 록 인디 어쿠스틱 동요 자장가 민요 판소리 멜로디 가락 선율 화음 화성 리듬 박자
+          템포 비트 그루브 코드 음정 음색 성량 고음 저음 가성 후렴 벌스 브릿지 인트로 아웃트로 전주 간주 후주 반주
+          코러스 합창 독창 듀엣 떼창 앙코르 하모니 서사 서정 운율 각운 두운 음률 음표 쉼표 변주곡 교향곡 녹턴 야상곡
+          세레나데 레퀴엠 서막 종막 커튼콜 암전 색감 질감 구도 수채화 유화 크로키 판화 민화 산수화 자화상
+          악기 피아노 건반 기타 통기타 일렉기타 베이스 드럼 바이올린 첼로 플루트 클라리넷 트럼펫 색소폰 하모니카
+          아코디언 우쿨렐레 하프 마림바 탬버린 오르간 신시사이저 가야금 거문고 대금 해금 장구 북 종소리 풍경소리
+          발소리 발자국소리 빗소리 바람소리 파도소리 물소리 새소리 풀벌레소리 시계소리 초침소리 심장소리 숨소리 웃음소리
+          벨소리 알람소리 휘파람 노랫소리 노랫말 노랫가락 사각거림 바스락거림
+        `),
+        '일상·사물': wSplit(`
+          선풍기 에어컨 히터 난로 가습기 제습기 공기청정기 청소기 세탁기 건조기 냉장고 전자레인지 오븐 에어프라이어
+          토스터기 전기밥솥 커피머신 커피포트 정수기 믹서기 블렌더 인덕션 가스레인지 다리미 헤어드라이어 고데기 면도기
+          텔레비전 모니터 컴퓨터 노트북 태블릿 스마트폰 휴대폰 핸드폰 이어폰 헤드폰 블루투스 스피커 마이크 키보드 마우스
+          충전기 보조배터리 멀티탭 콘센트 전선 케이블 어댑터 리모컨 건전지 배터리 시계 손목시계 벽시계 알람시계 카메라
+          필름카메라 렌즈 삼각대 프린터 책상 의자 식탁 소파 침대 매트리스 베개 이불 담요 쿠션 방석 러그 카펫 커튼
+          블라인드 옷장 장롱 서랍 서랍장 수납장 책장 신발장 화장대 거울 전신거울 손거울 행거 옷걸이 빨래바구니 휴지통
+          그릇 밥그릇 접시 쟁반 뚝배기 냄비 프라이팬 주전자 머그컵 유리컵 텀블러 물병 보온병 와인잔 찻잔 숟가락 젓가락
+          포크 나이프 국자 뒤집개 집게 칼 가위 도마 행주 수세미 고무장갑 앞치마 키친타월 반찬통 도시락통 코스터
+          수건 타월 칫솔 치약 비누 샴푸 린스 로션 스킨 에센스 크림 선크림 립밤 립스틱 향수 면봉 물티슈 휴지 빗 머리끈
+          머리핀 체중계 반창고 구급함 체온계 마스크 옷 의류 티셔츠 맨투맨 후드티 셔츠 블라우스 니트 스웨터 가디건 조끼
+          자켓 코트 트렌치코트 패딩 바람막이 원피스 정장 바지 청바지 슬랙스 치마 스커트 양말 스타킹 신발 운동화 스니커즈
+          구두 로퍼 부츠 샌들 슬리퍼 장화 모자 비니 베레모 목도리 머플러 스카프 장갑 벨트 넥타이 안경 선글라스 가방
+          백팩 에코백 토트백 크로스백 지갑 파우치 캐리어 우산 양산 열쇠 키링 반지 목걸이 귀걸이 팔찌
+          책 도서 소설 시집 에세이 만화책 잡지 신문 교과서 사전 공책 노트 다이어리 플래너 수첩 메모지 포스트잇 달력
+          편지 편지지 봉투 엽서 카드 사진 앨범 액자 포스터 스티커 연필 샤프 지우개 볼펜 형광펜 만년필 색연필 물감 붓
+          팔레트 스케치북 도화지 색종이 테이프 필통 파일 책갈피 독서대 화투 고스톱 화투패 보드게임 주사위 바둑 장기
+          체스 오목 윷놀이 팽이 연 제기 인형 곰인형 피규어 레고 블록 퍼즐 풍선 비눗방울 폭죽 양초 캔들 향초 디퓨저
+          인센스 모빌 오르골 스노우볼 마그넷 응원봉 포토카드 바이닐 엘피 레코드판 카세트테이프 망치 드라이버 톱 못 나사
+          줄자 사다리 빗자루 밀대 세제 손때 생필품 신분증 여권 명함 통장 신용카드 교통카드 영수증 계약서 이력서 자격증
+          티켓 영화표 기차표 택배 택배상자 자전거 킥보드 오토바이 자동차 버스 택시 지하철 기차 비행기 배 유람선
+          손풍기 핫팩 목베개 안대 귀마개 보틀 그립톡 에어팟 스마트워치 빔프로젝터 외장하드 도어락 드리퍼 드립포트
+          모카포트 프렌치프레스 티포트 다기 와인오프너 계량컵 주방저울 와플메이커 얼음틀 스툴 벤치 흔들의자 빈백
+          암막커튼 스탠드조명 알전구 트롤리 리빙박스 드림캐처 화병 꽃병 테라리움 어항 돌돌이 스퀴지 캔들워머 성냥
+          라이터 곱창밴드 바인더 스탬프 도장 실링스탬프 문진 딥펜 유리펜 이젤 캔버스 코바늘 털실 재봉틀 단추 지퍼
+          카라비너 뱃지 손수건 반다나 어그부츠 첼시부츠 전동드릴 수평계 자물쇠 나침반 쌍안경 망원경 현미경 돋보기
+          메트로놈 튜너 카포 피크 기타줄 앰프 칼림바 오카리나 카혼 젬베 해먹 침낭 타프 캠핑의자 화로대 가구 사물 가루
+          자루 살림 마술 세간살이 살림살이 가재도구 보자기 보따리 장독 장독대 옹기 가마솥 화로 백자 청자 맷돌 궤짝
+          등잔 호롱불 처마 기와 돌담 실타래 매듭 닻 돛 바람개비 종이비행기 종이배 종이학 모래시계 물레방아 버팀목 디딤돌
+        `),
+        '신체·감각': wSplit(`
+          몸 신체 육체 체온 체향 숨 숨결 호흡 맥박 심박 박동 피 뼈 근육 살 피부 살결 땀 머리 머리카락 머리칼 앞머리
+          가르마 얼굴 이마 눈썹 속눈썹 눈 눈동자 동공 눈꺼풀 눈가 눈초리 눈빛 시선 코 콧대 볼 뺨 보조개 광대 귀 귓불
+          입 입술 입꼬리 입가 치아 이빨 혀 턱 턱선 목 목선 쇄골 어깨 등 척추 허리 배 배꼽 품 옆구리 팔 팔꿈치 팔목
+          손목 손 손등 손바닥 손금 손가락 엄지 검지 손끝 손톱 지문 주먹 손길 악수 다리 허벅지 무릎 종아리 발목 발 발등
+          발바닥 발뒤꿈치 발가락 발걸음 발자국 걸음걸이 표정 눈웃음 윙크 고개 손짓 몸짓 자세 태도 걸음 키 체력 건강 피로
+          감기 기침 하품 졸음 잠 낮잠 선잠 숙면 꿈 감각 시각 청각 후각 미각 촉각 온기 냉기 열기 습기 부드러움 폭신함
+          말랑함 묵직함 가벼움 저림 찌릿함 뭉클함 아릿함 서늘함 싸늘함 향 향기 냄새 내음 체취 꽃향기 풀냄새 비냄새
+          흙냄새 바다냄새 커피향 빵냄새 비누향 샴푸향 눈시울 콧등 콧날 턱끝 목덜미 손마디 컨디션 시력 청력
+        `),
+        '발화·관계': wSplit(`
+          말 말씀 이야기 얘기 대화 수다 잡담 농담 장난 유머 개그 수수께끼 속담 격언 명언 시 구절 문장 단어 어휘 낱말
+          이름 별명 애칭 호칭 제목 성함 서명 사인 인사 안부 작별 작별인사 끝인사 첫인사 고백 프로포즈 청혼 약속 다짐
+          맹세 서약 사과 변명 핑계 해명 설득 부탁 요청 제안 추천 조언 충고 잔소리 칭찬 격려 위로 응원 축하 감사 인사말
+          연설 강연 발표 토론 논쟁 말다툼 싸움 화해 타협 합의 질문 물음 의문 대답 답변 응답 침묵 한마디 두마디 말투
+          억양 발음 사투리 존댓말 반말 유행어 신조어 푸념 하소연 투정 불평 불만 비판 소문 루머 비밀 거짓말 허풍 진담
+          본심 속마음 귓속말 독백 혼잣말 편지 답장 문자 메시지 카톡 댓글 답글 일기 메모 쪽지 녹음 전화 통화 영상통화
+          사람 인간 개인 타인 남 본인 자신 우리 너 나 그 그녀 누구 아무나 모두 전부
+          가족 식구 부모 부모님 아버지 아빠 어머니 엄마 아들 딸 자식 자녀 형 오빠 누나 언니 동생 남동생 여동생 쌍둥이
+          할아버지 할머니 손자 손녀 삼촌 이모 고모 사촌 조카 남편 아내 부부 신랑 신부 배우자 애인 연인 남자친구 여자친구
+          남친 여친 썸 짝사랑 전남친 전여친 이상형 인연 악연 운명 친구 절친 단짝 베프 동창 소꿉친구 동기 선배 후배
+          동아리 멤버 동료 직장동료 상사 팀장 대리 과장 부장 사장 대표 인턴 파트너 거래처 고객 손님 단골 이웃 주민 시민
+          선생님 교사 교수 강사 멘토 코치 감독 학생 초등학생 중학생 고등학생 대학생 대학원생 수험생 취업준비생
+          직업 의사 간호사 약사 변호사 판사 검사 경찰관 소방관 군인 공무원 기자 아나운서 피디 작가 소설가 시인 작사가
+          작곡가 가수 아이돌 래퍼 연주자 배우 모델 화가 디자이너 건축가 사진작가 개발자 프로그래머 엔지니어 과학자 연구원
+          요리사 셰프 바리스타 제빵사 파티시에 승무원 조종사 운전기사 농부 어부 목수 미용사 알바 프리랜서 사업가 운동선수
+          관계 사이 거리 친분 우정 신뢰 배신 오해 갈등 화해 재회 만남 소개팅 데이트 결혼 모임 회식 동창회 파티 축제
+          콘서트 공연 팬미팅 봉사 동호회 커뮤니티 세간 세상 세태 속세 인세 현세 인생 생애 시선 이목 눈총 구설 풍문
+          낙인 꼬리표 명성 세평 여론 민심 인심 시류 대세 풍조 관습 도리 예절 체면 품위 품격 기품 격조 지조 신의 신조
+          소신 뚝심 고집 허세 가식 위선 넋두리 탄식 사연 내력 사정 연유 연분 팔자 운세 희로애락 대사 방백 밀어 빈말
+          헛웃음 어리광 기약 언약 서신 별거 별일 별말씀 별점 덕분 탓 까닭 말동무 말벗 단톡방 최애 팬덤 팬심 인맥 귀인
+          은인 라이벌 조력자 지지자 마주 마중 배웅 알림 가늠 모음 자음 발음
+        `),
+        '도시·생활': wSplit(`
+          도시 시골 지방 수도권 도심 외곽 교외 번화가 중심가 주택가 상가 신도시 빌딩 고층빌딩 타워 오피스텔 상점 가게
+          매장 팝업스토어 플리마켓 야시장 전통시장 도로 차도 인도 횡단보도 신호등 전봇대 버스정류장 환승역 출구 개찰구
+          에스컬레이터 엘리베이터 난간 톨게이트 고속도로 국도 출근 퇴근 야근 출장 연차 반차 휴가 퇴직 이직 취업 구직
+          면접 합격 입사 퇴사 승진 부서 팀 회의 미팅 브리핑 보고서 기획서 제안서 결재 승인 프로젝트 업무 마감 회식
+          워크숍 세미나 직장 회사 기업 대기업 중소기업 스타트업 본사 지사 복지 급여 월급 연봉 보너스 성과급 퇴직금
+          최저임금 세금 연말정산 보험 적금 예금 청약 펀드 주식 부동산 대출 이자 상환 계좌 이체 송금 잔고 가계부 예산
+          지출 소비 저축 절약 투자 수익 손실 계약 전세 월세 보증금 관리비 공과금 수수료 가격 정가 할인 세일 쿠폰 적립
+          포인트 환불 교환 반품 취소 결제 현금 카드 할부 장바구니 주문 배송 포장 픽업 배달
+          생활 일상 루틴 습관 취미 여가 휴식 수면 식사 청소 빨래 설거지 요리 장보기 산책 운동 헬스 요가 필라테스 러닝
+          조깅 마라톤 등산 캠핑 차박 낚시 수영 서핑 스키 스케이트 볼링 당구 탁구 배드민턴 테니스 골프 축구 농구 배구
+          야구 복싱 태권도 클라이밍 독서 드라마 예능 유튜브 웹툰 웹소설 게임 노래방 방탈출 카페투어 맛집투어 전시회
+          뮤지컬 연극 오페라 페스티벌 여행 국내여행 해외여행 배낭여행 호캉스 기차여행 드라이브 피크닉 소풍 나들이
+          캘리그라피 뜨개질 자수 도예 베이킹 홈카페 학업 공부 수업 강의 과제 레포트 시험 중간고사 기말고사 모의고사 수능
+          학점 성적표 장학금 등록금 과외 학원 독서실 스터디카페 자격증 토익 어학연수 유학 입학 졸업 방학 개학 개강 종강
+          휴학 복학 민원 행정 신청 접수 발급 증명서 등본 후기 리뷰 평점 가성비 오픈런 웨이팅 예약제 공동구매 중고거래
+          무료나눔 식단관리 다이어트 홈트 원데이클래스 공방 알고리즘 피드 스토리 쇼츠 브이로그 스트리밍 명장면 명대사
+          정주행 역주행 플레이리스트 플리 와이파이 클라우드 키오스크 무인매장 재택근무 워라밸 포트폴리오 자소서 재테크
+          종잣돈 비상금
+        `),
+        '음식·미각': wSplit(`
+          음식 요리 식사 밥 한식 중식 일식 양식 분식 야식 간식 디저트 후식 안주 반찬 국 찌개 탕 전골 조림 볶음 구이
+          튀김 찜 무침 나물 김치 젓갈 죽 누룽지 쌀밥 현미밥 볶음밥 비빔밥 덮밥 제육덮밥 카레 오므라이스 김밥 삼각김밥
+          주먹밥 초밥 스시 회 물회 김치찌개 된장찌개 순두부찌개 부대찌개 청국장 미역국 콩나물국 육개장 갈비탕 설렁탕
+          곰탕 삼계탕 감자탕 순대국 국밥 어묵탕 샤브샤브 불고기 갈비 삼겹살 목살 곱창 닭갈비 찜닭 치킨 족발 보쌈
+          제육볶음 떡볶이 라볶이 순대 어묵 핫도그 붕어빵 호떡 군고구마 군밤 토스트 라면 컵라면 짜장면 짬뽕 탕수육
+          마라탕 꿔바로우 양꼬치 만두 칼국수 수제비 잔치국수 냉면 쫄면 우동 소바 라멘 돈까스 파스타 스파게티 리조또
+          피자 햄버거 샌드위치 샐러드 스테이크 감자튀김 나초 타코 파전 김치전 빈대떡 잡채 계란말이 계란찜 두부 떡
+          인절미 송편 약과 빵 식빵 바게트 크루아상 베이글 소금빵 단팥빵 크림빵 케이크 치즈케이크 티라미수 마카롱 쿠키
+          브라우니 스콘 머핀 와플 크로플 팬케이크 도넛 츄러스 타르트 푸딩 젤리 초콜릿 사탕 과자 감자칩 팝콘 아몬드
+          호두 땅콩 빙수 팥빙수 아이스크림 젤라또 요거트 치즈 버터 생크림 식재료 고기 소고기 돼지고기 닭고기 해산물
+          생선 새우 오징어 낙지 문어 꽃게 대게 조개 바지락 홍합 굴 전복 멸치 계란 달걀 우유 두유 채소 야채 배추 무
+          양배추 상추 깻잎 시금치 콩나물 대파 양파 마늘 생강 고추 파프리카 오이 당근 감자 고구마 호박 애호박 가지
+          토마토 브로콜리 버섯 과일 사과 배 귤 오렌지 한라봉 레몬 라임 자몽 포도 샤인머스캣 딸기 블루베리 체리 복숭아
+          자두 살구 수박 참외 멜론 바나나 파인애플 망고 키위 감 홍시 곶감 석류 무화과 아보카도 양념 소금 설탕 후추
+          간장 된장 고추장 식초 참기름 들기름 올리브유 케첩 마요네즈 꿀 고춧가루 밀가루 음료 물 생수 탄산수 커피
+          아메리카노 라떼 카페라떼 바닐라라떼 카푸치노 카페모카 콜드브루 에스프레소 드립커피 녹차 홍차 얼그레이 캐모마일
+          페퍼민트 유자차 생강차 대추차 레몬차 매실차 보리차 밀크티 버블티 코코아 핫초코 에이드 주스 스무디 쉐이크
+          콜라 사이다 식혜 수정과 미숫가루 바나나우유 소주 맥주 막걸리 와인 샴페인 위스키 하이볼 칵테일 아아 뜨아
+          말차라떼 아인슈페너 플랫화이트 집밥 백반 밀키트 맛 단맛 짠맛 신맛 쓴맛 매운맛 감칠맛 고소함 담백함 깔끔함
+          쌉싸름함 새콤달콤함 얼큰함 시원함 구수함 아삭함 바삭함 쫄깃함 촉촉함 풍미 식감 레시피 메뉴 메뉴판 맛집
+        `),
+        '추상·사고': wSplit(`
+          생각 사고 사유 관념 개념 아이디어 발상 영감 착상 상상 공상 추측 추정 예상 예측 전망 판단 결정 선택 대안 기준
+          원칙 규칙 법칙 규범 제도 정책 법 법률 헌법 조항 권리 의무 책임 권한 평등 정의 공정 인권 민주주의 문제 과제
+          난제 의문 해답 정답 오답 해결 해결책 대책 방안 방법 방식 수단 절차 과정 단계 순서 차례 경로 흐름 원인 이유
+          근거 배경 동기 목적 목표 취지 의도 방향 결과 성과 효과 영향 파장 흔적 자취 결론 결말 장점 단점 강점 약점 특징
+          특성 성격 성질 본질 핵심 요점 포인트 주제 테마 소재 줄거리 맥락 문맥 뉘앙스 의미 뜻 가치 의의 중요성 필요성
+          가능성 확률 위험 리스크 기회 위기 변수 조건 제약 한계 범위 영역 경계 분야 차이 공통점 유사점 비교 대조 분석
+          종합 요약 정리 분류 구분 체계 구조 시스템 틀 프레임 패턴 공식 모델 이론 가설 실험 검증 증명 논리 모순 역설
+          오류 착오 실수 실패 성공 승리 패배 도전 시도 노력 연습 훈련 경험 체험 지식 정보 데이터 자료 통계 수치 비율
+          평균 그래프 지표 수준 등급 품질 효율 성능 속도 정확도 안정성 신뢰도 만족도 인지도 평판 이미지 브랜드 트렌드
+          유행 변화 혁신 발전 진보 성장 퇴보 정체 회복 재생 창조 창작 예술 문화 문명 역사 전통 유산 철학 종교 과학
+          수학 물리 화학 생물 심리 경제 정치 사회 교육 환경 생태 기술 인공지능 디지털 네트워크 연결 소통 공유 협력 경쟁
+          상생 공존 존재 부재 유무 생성 소멸 시작 출발 진행 지속 유지 중단 정지 종료 끝 마무리 완성 완벽 균형 조화
+          질서 혼돈 혼란 안정 단순 복잡 명확 모호 확실 긍정 부정 찬성 반대 허용 금지 가능 사실 허구 진짜 가짜 원본 현실
+          이상 이상향 숙명 우연 필연 인과 기적 행운 불운 영광 명예 평가 비평 반성 성찰 깨달음 통찰 지혜 편견 선입견
+          고정관념 관점 시각 시야 입장 처지 상황 상태 여건 형편 분위기 기류 추세 우선순위 행간 사안 고안 도안 초안
+          주관 객관 직관 기점 종점 정점 초점 쟁점 논점 분기점 전환점 변곡점 출발점 도착점 재간 솜씨 기량 기교 비결
+          비법 비책 계책 책략 전술 포석 수완 요령 정석 승부수 승산 기세 기운 기백 기상 기질 성품 품성 천성 본성 근성
+          오기 배짱 도량 아량 인품 덕망 업보 인과응보 전화위복 배반 반역 체감 직감 절감 실감 반감 결단 분별 식견 안목
+          혜안 해안 내란 파란 혼란 소란 풍파 풍랑 격랑 급류 본류 순환 중간 별개 별도 별표 예외 관례 통념 상식 매너
+          센스 눈치 재치 순발력 판단력 추진력 기획력 창의력 표현력 설득력 리더십 팀워크 회복탄력성 동기부여 의욕 일관성
+          지속성 유연성 독창성 희소성 실용성 심미성 완성도 집중도 몰입도 패러다임 알고리즘 프로세스 시너지 피드백
+        `)
+      };
+
+      const EVERYDAY_ADVERB_SET = new Set(wSplit(`
+        별로 그다지 딱히 별반 별달리 전혀 도통 좀처럼 거의 대부분 대체로 대강 대충 얼추 적당히 알맞게 제대로 똑바로
+        반듯하게 가지런히 차곡차곡 꼼꼼히 세심하게 정성껏 기꺼이 흔쾌히 선뜻 마지못해 허투루 무심코 기어코 애당초 일부러
+        함부로 슬쩍 넌지시 부랴부랴 새삼 괜히 괜스레 그저 그냥 마냥 겨우 고작 비로소 드디어 마침내 끝내 결코 절대
+        도무지 도저히 차마 미처 아예 통째로 모조리 몽땅 죄다 온통 유난히 유독 특히 더욱더 한층 훨씬 제법 꽤나 꽤
+        상당히 무척 매우 너무 아주 정말 진짜 참 진짜로 정말로 솔직히 솔직하게 차라리 오히려 도리어 반대로 역시 과연
+        설마 혹시 만약 만일 갑자기 문득 불현듯 뜻밖에 의외로 다행히 당연히 마땅히 필시 반드시 기필코 무조건 아무리
+        분명 분명히 확실히 틀림없이 아마 아마도 어쩌면 간신히 가까스로 억지로 천천히 서서히 차근차근 차츰 점점 점차
+        갈수록 이미 벌써 아직 여전히 여태 이제 이제야 금세 금방 곧장 바로 당장 방금 아까 이따 이따가 나중 나중에 결국
+        마침 우연히 저절로 스스로 혼자서 나란히 함께 같이 서로 각자 따로 고스란히 그대로 이대로 저대로 아무래도 어쩐지
+        어째서 하지만 그러나 그런데 그래도 그러니까 그래서 따라서 게다가 더구나 하물며 얼마나 어찌나 어떻게 도대체 대체
+        정녕 진정 진실로 참으로 실제로 막상 정작 기껏 하마터면 자칫 부질없이 헛되이 속절없이 하염없이 한없이 끝없이
+        끊임없이 쉼없이 거침없이 망설임없이 주저없이 스스럼없이 변함없이 어김없이 빠짐없이 남김없이 아낌없이 무작정
+        다짜고짜 불쑥 갑작스레 돌연 별안간 느닷없이 뜬금없이 엉뚱하게 이상하게 묘하게 신기하게 오묘하게 애매하게
+        어정쩡하게 미지근하게 담담하게 담담히 덤덤히 태연히 의연히 당당히 떳떳하게 애초에 원래 본래 진작 미리 먼저 우선
+        일단 당분간 한동안 한참 오랫동안 오래오래 길이 영영 영원히 줄곧 내내 연거푸 연달아 차례로 번갈아 서로서로 일제히
+        한꺼번에 단번에 단숨에 곧바로 즉시 어느새 어느덧 이따금 간간이 가끔씩 수시로 때때로 틈틈이 꼬박꼬박 날마다
+        해마다 철마다 부쩍 유별나게 특별히 각별히 간절히 애절하게 치열하게 열심히 부지런히 꾸준히 착실히 성실히 시원하게
+        후련하게 상쾌하게 산뜻하게 깔끔하게 말끔히 깨끗이 환하게 선명하게 또렷하게 뚜렷하게 분명하게 명확하게 얼른 어서
+        빨리 냉큼 얼핏 언뜻 슬며시 은근히 슬그머니 살그머니 몰래 가만가만 소복이 수북이 가득 듬뿍 잔뜩 빼곡히 촘촘히
+        옹기종기 오밀조밀 아기자기 야무지게 구석구석 곳곳 여기저기 어디선가 이리저리 오락가락 우왕좌왕 갈팡질팡 허둥지둥
+        우두커니 멍하니 멀거니 가만히 묵묵히 잠자코 말없이 소리없이 차분히 조용히 살며시 가볍게 깊이 멀리 가까이 높이
+        낮게 크게 작게 길게 짧게 빠르게 느리게 곱게 예쁘게 다정히 진심으로 온전히 어설프게 서투르게 자연스럽게 당당하게
+        꿋꿋이 조심스레 아무튼 어쨌든 암튼 글쎄 별수없이 덩그러니 뚜벅뚜벅 모처럼 왠지 웬만하면 되도록 최대한 최소한
+        기왕 차차 홀로 단둘이 다시금 아직은
+      `));
+
+      // 형용사 관형형·수식어 보강 (2어절 앞단어 음운 치환용: 마지막 ↔ 나지막한 / 마지못한 / 가지런한 등)
+      const MODIFIER_ADNOMINALS = wSplit(`
+        나지막한 마지못한 가지런한 아득한 까마득한 조용한 차분한 따뜻한 시원한 포근한 쓸쓸한 다정한 무심한 담담한
+        솔직한 소중한 특별한 평범한 익숙한 낯선 어색한 선명한 희미한 투명한 단단한 부드러운 가벼운 무거운 깊은 얕은
+        넓은 좁은 긴 짧은 높은 낮은 밝은 어두운 맑은 흐린 새로운 오래된 낡은 젊은 어린 예쁜 멋진 귀여운 고운 아름다운
+        간절한 애틋한 서툰 어설픈 완벽한 충분한 부족한 막막한 먹먹한 허전한 공허한 고요한 평온한 편안한 자유로운
+        아련한 애잔한 씁쓸한 달콤한 고소한 담백한 깔끔한 산뜻한 상쾌한 차가운 뜨거운 서늘한 따스한 푸른 붉은 하얀 까만
+        노란 파란 보랏빛 은은한 잔잔한 묵직한 아찔한 아슬한 미안한 고마운 감사한 행복한 외로운 그리운 슬픈 기쁜 아픈
+        무서운 두려운 어려운 쉬운 가까운 먼 커다란 자그마한 수많은 온전한 영원한 유한한 사소한 거창한 소박한 화려한
+        진지한 유쾌한 쾌활한 순수한 풋풋한 싱그러운 찬란한 눈부신 빛나는 흔들리는 스쳐가는 지나가는 다가오는 밀려오는
+      `);
+
+      const ANIMAL_NOUN_SET = new Set(wSplit(`
+        강아지 개 진돗개 고양이 길고양이 토끼 햄스터 다람쥐 고슴도치 여우 늑대 곰 호랑이 사자 표범 치타 코끼리 기린
+        하마 코뿔소 얼룩말 사슴 노루 고라니 원숭이 판다 코알라 캥거루 수달 비버 너구리 오소리 소 송아지 말 망아지 돼지
+        양 염소 닭 병아리 오리 거위 새 참새 비둘기 까치 까마귀 제비 갈매기 기러기 두루미 학 백로 독수리 매 부엉이 올빼미
+        뻐꾸기 꾀꼬리 앵무새 펭귄 타조 공작 백조 물고기 금붕어 잉어 연어 고등어 상어 고래 돌고래 물개 해달 거북이 악어
+        개구리 두꺼비 도롱뇽 뱀 도마뱀 공룡 나비 호랑나비 꿀벌 개미 잠자리 매미 귀뚜라미 메뚜기 사마귀 무당벌레 사슴벌레
+        반딧불이 거미 달팽이 지렁이 멍멍이 댕댕이 냥이 야옹이 치와와 말티즈 푸들 비숑 포메라니안 시바견 웰시코기 코기
+        리트리버 골든리트리버 비글 닥스훈트 시츄 불독 퍼그 허스키 사모예드 보더콜리 달마시안 삽살개 풍산개 샴고양이
+        페르시안 러시안블루 먼치킨 스코티시폴드 뱅갈 랙돌 치즈태비 삼색고양이 북극곰 반달곰 레서판다 알파카 라마 낙타
+        미어캣 카피바라 친칠라 기니피그 페럿 족제비 스라소니 재규어 퓨마 사막여우 북극여우 하늘다람쥐 프레리독 두더지
+        박쥐 나무늘보 오리너구리 왈라비 웜뱃 오랑우탄 고릴라 순록 무스 버팔로 가젤 조랑말 포니 수리부엉이 딱따구리
+        물총새 후투티 박새 뱁새 종달새 휘파람새 청둥오리 원앙 고니 황새 펠리컨 알바트로스 꿩 공작새 황제펭귄 홍학
+        플라밍고 벌새 모란앵무 왕관앵무 범고래 혹등고래 벨루가 상괭이 매너티 백상아리 고래상어 가오리 만타가오리 장어
+        해마 복어 개복치 흰동가리 구피 베타 송어 빙어 도미 광어 우럭 문어 대왕오징어 킹크랩 랍스터 꽃새우 성게 해삼
+        불가사리 말미잘 산호 해파리 다슬기 가리비 꼬막 바다거북 이구아나 게코 청개구리 우파루파 장수하늘소 제비나비
+        고추잠자리 소금쟁이 베짱이 유니콘 페가수스 드래곤 봉황 불사조
+      `));
+
+      const BODY_PART_SET = new Set(LEXICON_BY_DOMAIN['신체·감각']);
+      const TIME_NOUN_SET = new Set(wSplit(`
+        영원 순간 찰나 하루 어제 오늘 내일 모레 새벽 아침 오전 정오 오후 낮 저녁 해질녘 노을 밤 자정 심야 한밤중
+        봄 여름 가을 겨울 계절 환절기 장마철 주말 평일 휴일 연휴 명절 설날 추석 크리스마스 생일 기념일 월요일 화요일
+        수요일 목요일 금요일 토요일 일요일 과거 현재 미래 옛날 요즘 최근 평생 일생 여생 청춘 어린시절 학창시절 시대
+        세기 연대 세월 시간 시각 일분 일초 한시간 반나절 며칠 일주일 보름 한달 일년 십년 백년 천년 마지막 처음 다음
+        나날 마감 기한 일정 타이밍 계간 기간 구간 중반 초반 후반 새벽녘 황혼녘 해거름 땅거미 어스름
+      `));
+      const PLACE_NOUN_SET = new Set(wSplit(`
+        공간 장소 위치 자리 구석 모퉁이 집 방 거실 안방 침실 부엌 주방 욕실 베란다 현관 복도 계단 옥상 다락방 지하실
+        마당 정원 담장 골목 골목길 길 거리 도로 샛길 오솔길 산책로 가로수길 횡단보도 육교 지하도 터널 다리 광장 공원
+        놀이터 운동장 학교 교실 강의실 도서관 서점 카페 찻집 식당 밥집 빵집 술집 포장마차 편의점 마트 시장 백화점 약국
+        병원 의원 치과 한의원 우체국 은행 구청 시청 주민센터 경찰서 소방서 법원 세무서 공항 항구 기차역 지하철역 정류장
+        터미널 주차장 주유소 세탁소 미용실 목욕탕 헬스장 수영장 영화관 극장 공연장 미술관 박물관 전시관 캠핑장 펜션 호텔
+        리조트 휴게소 아지트 작업실 연습실 녹음실 스튜디오 사무실 회사 공장 창고 농장 들판 초원 숲 숲속 산 산길 정상
+        계곡 폭포 강 강변 강가 호수 연못 바다 바닷가 해변 백사장 갯벌 방파제 등대 부두 선착장 섬 제주도 서울 부산 대구
+        인천 광주 대전 울산 한강 한강공원 남산 광화문 명동 홍대 강남 성수동 옥탑방 자취방 원룸 아파트 빌라 주택 한옥
+        천국 낙원 미로 우주 은하수 종착역 간이역 승강장 플랫폼 나루 나루터 정자 암자 산사 안식처 은신처
+      `));
+      const SPEECH_NOUN_SET = new Set(wSplit(`
+        말 말씀 이야기 얘기 대화 수다 농담 장난 유머 시 구절 문장 단어 어휘 이름 별명 애칭 호칭 제목 인사 안부 작별
+        작별인사 고백 프로포즈 약속 다짐 맹세 사과 변명 핑계 해명 부탁 제안 조언 충고 잔소리 칭찬 격려 위로 응원 축하
+        질문 물음 대답 답변 침묵 한마디 말투 억양 발음 사투리 존댓말 반말 푸념 하소연 투정 불평 소문 비밀 거짓말 진담
+        본심 속마음 귓속말 속삭임 독백 혼잣말 편지 답장 문자 메시지 카톡 댓글 일기 메모 쪽지 전화 통화 노래 멜로디 가사
+      `));
+      const PRACTICAL_NOUN_SET = new Set(wSplit(`
+        병원 의원 치과 한의원 약국 구청 시청 주민센터 경찰서 소방서 법원 세무서 은행 우체국 공항 주차장 주유소 세탁소
+        세금 연말정산 보험 대출 이자 상환 계약 전세 월세 보증금 관리비 공과금 수수료 영수증 계약서 이력서 자격증 신분증
+        여권 민원 행정 증명서 등본 급여 월급 연봉 퇴직금 최저임금 예산 지출 손실 환불 교환 반품 결제 할부 생필품 휴지통
+        콘센트 멀티탭
+      `));
+
+      const CORE_VERBS_AND_AUX = wSplit(`
+        달래주다 안아주다 감싸주다 토닥여주다 쓰다듬어주다 말해주다 들어주다 기다려주다 지켜주다 믿어주다 알아주다 잡아주다 놓아주다 보내주다
+        꺼내주다 채워주다 비워주다 지워주다 녹여주다 식혀주다 데워주다 밝혀주다 비춰주다 덮어주다 열어주다 닫아주다 불러주다 웃어주다 울어주다
+        받아주다 넘겨주다 건네주다 전해주다 빌려주다 나눠주다 남겨주다 챙겨주다 살려주다 올려주다 내려주다 바꿔주다 고쳐주다 풀어주다 묶어주다
+        닦아주다 씻어주다 입혀주다 먹여주다 재워주다 깨워주다 태워주다 데려다주다 바래다주다 보여주다 알려주다 가르쳐주다 이끌어주다 도와주다
+        기억해주다 사랑해주다 이해해주다 위로해주다 응원해주다 용서해주다 허락해주다 인정해주다 기대어주다 머물러주다 다가와주다 돌아와주다
+        품어주다 숨겨주다 감춰주다 맡겨주다 잊어주다 참아주다 견뎌주다 버텨주다 막아주다 가려주다 미뤄주다 접어주다 펼쳐주다 읽어주다 써주다
+        그려주다 만들어주다 찾아주다 골라주다 담아주다 털어주다 치워주다 꾸며주다 다듬어주다 맞춰주다 밀어주다 당겨주다 끌어주다 세워주다
+        달래보다 말해보다 들어보다 물어보다 찾아보다 바라보다 올려다보다 내려다보다 돌아보다 뒤돌아보다 기대보다 웃어보다 울어보다 걸어보다
+        불러보다 그려보다 꿈꿔보다 안아보다 잡아보다 믿어보다 참아보다 견뎌보다 버텨보다 잊어보다 지워보다 꺼내보다 보내보다 열어보다 닫아보다
+        만져보다 느껴보다 생각해보다 기억해보다 상상해보다 기다려보다 다가가보다 멈춰보다 쉬어보다 살아보다 사랑해보다
+        달래내다 견뎌내다 버텨내다 참아내다 이겨내다 살아내다 털어내다 지워내다 씻어내다 비워내다 채워내다 피워내다 키워내다 꺼내다 보내다 끝내다
+        풀어내다 써내다 그려내다 만들어내다 찾아내다 알아내다 잡아내다 끌어내다 밀어내다 몰아내다 쫓아내다 삼켜내다 쏟아내다 뱉어내다 건져내다
+        지켜내다 미뤄내다 빌어내다 녹여내다 깎아내다 도려내다
+        달래두다 남겨두다 접어두다 미뤄두다 묻어두다 숨겨두다 감춰두다 담아두다 품어두다 적어두다 써두다 열어두다 닫아두다 켜두다 꺼두다
+        틀어두다 놓아두다 아껴두다 기억해두다 간직해두다 내려놓다 털어놓다 쏟아놓다 풀어놓다 펼쳐놓다 열어놓다 닫아놓다 채워놓다 비워놓다
+        잊어버리다 지워버리다 잃어버리다 놓아버리다 떠나버리다 사라져버리다 식어버리다 꺼져버리다 멈춰버리다 끝나버리다 변해버리다 지나버리다
+        흘러버리다 울어버리다 웃어버리다 말해버리다 던져버리다 태워버리다 지나가버리다 돌아가버리다 멀어져버리다 무너져버리다 부서져버리다 흩어져버리다
+        살아가다 지나가다 흘러가다 돌아가다 걸어가다 날아가다 떠나가다 달려가다 다가가다 따라가다 올라가다 내려가다 들어가다 나가다 넘어가다
+        건너가다 스쳐가다 번져가다 식어가다 꺼져가다 잊어가다 저물어가다 익어가다 여물어가다 변해가다 채워가다 비워가다 맞춰가다
+        다가오다 돌아오다 찾아오다 밀려오다 불어오다 스며오다 피어오르다 떠오르다 올라오다 내려오다 들어오다 나오다 넘어오다 건너오다 날아오다
+        걸어오다 달려오다 따라오다 불러오다 안겨오다 전해오다 들려오다
+        스며들다 물들다 파고들다 빠져들다 젖어들다 밀려들다 뛰어들다 다가들다 잠들다 정들다 철들다
+        사라지다 멀어지다 가까워지다 흐려지다 선명해지다 또렷해지다 희미해지다 무뎌지다 익숙해지다 낯설어지다 따뜻해지다 차가워지다 시원해지다
+        포근해지다 서늘해지다 외로워지다 그리워지다 행복해지다 솔직해지다 담담해지다 조용해지다 편해지다 괜찮아지다 좋아지다 나빠지다
+        커지다 작아지다 길어지다 짧아지다 높아지다 낮아지다 깊어지다 넓어지다 좁아지다 밝아지다 어두워지다 맑아지다 빨라지다 느려지다
+        가벼워지다 무거워지다 단단해지다 부드러워지다 강해지다 약해지다 잊혀지다 지워지다 채워지다 비워지다 부서지다 무너지다 흩어지다
+        찢어지다 끊어지다 떨어지다 쓰러지다 넘어지다 쏟아지다 퍼지다 번지다
+        달래다 설레다 바래다 헤매다 지내다 건네다 기대다 나서다 멈추다 바꾸다 지우다 비우다 채우다 피우다 키우다 세우다 깨우다 태우다 재우다
+        미루다 이루다 다루다 누르다 흐르다 부르다 모르다 오르다 고르다 다르다 빠르다 마르다 자르다 기다리다 버리다 가리다 내리다 열리다
+        울리다 들리다 팔리다 밀리다 끌리다 떨리다 그리다 두드리다 만나다 떠나다 빛나다 끝나다 일어나다 태어나다 피어나다 벗어나다 화나다
+        생각나다 기억나다 지나치다 스치다 치다 지치다 숨기다 남기다 지키다 삼키다 빌리다 울다 웃다 걷다 뛰다 달리다 날다 앉다 서다 눕다
+        자다 깨다 먹다 마시다 씻다 입다 벗다 신다 쓰다 읽다 듣다 보다 말하다 묻다 답하다 안다 잡다 놓다 던지다 받다 밀다 당기다 열다 닫다
+        켜다 끄다 돌리다 올리다 넣다 빼다 담다 닦다 쓸다 치우다 주우다 찾다 잃다 잊다 믿다 품다 감다 심다 넘다 견디다 버티다 참다 이기다
+        지다 살다 피다 녹다 식다 얼다 타다 끄덕이다 흔들다 흔들리다 맴돌다 서성이다 망설이다 머뭇거리다 속삭이다 중얼거리다 바라다 원하다
+        위하다 이해하다 사랑하다 이별하다 기억하다 추억하다 후회하다 미안하다 고맙다 감사하다 행복하다 외롭다 그립다 보고싶다 슬프다 기쁘다
+        아프다 무섭다 두렵다 어렵다 쉽다 가깝다 멀다 따뜻하다 차갑다 시원하다 포근하다 쓸쓸하다 고요하다 조용하다 시끄럽다 익숙하다 낯설다
+        솔직하다 다정하다 무심하다 담담하다 덤덤하다 차분하다 진지하다 단단하다 투명하다 선명하다 희미하다 아득하다 먹먹하다 막막하다 공허하다
+        허무하다 답답하다 서운하다 섭섭하다 억울하다 괜찮다 좋다 싫다 맞다 틀리다 높다 낮다 깊다 얕다 넓다 좁다 길다 짧다 크다 작다 많다 적다
+        밝다 어둡다 맑다 흐리다 가볍다 무겁다 새롭다 오래되다 낡다 젊다 어리다 예쁘다 멋지다 귀엽다 곱다 아름답다 소중하다 특별하다 평범하다
+        자연스럽다 어색하다 복잡하다 단순하다 완벽하다 부족하다 충분하다 간절하다 애틋하다 위로하다 응원하다 약속하다 고백하다 사과하다 용서하다
+        화해하다 오해하다 고민하다 생각하다 상상하다 기대하다 실망하다 포기하다 도전하다 시작하다 계속하다 반복하다 준비하다 정리하다 선택하다
+        결정하다 노력하다 연습하다 기도하다 축복하다 축하하다 질투하다 미워하다 좋아하다 존경하다 걱정하다 불안하다 안심하다 편안하다 평온하다
+        자유롭다 나른하다 피곤하다 졸리다 배고프다 춥다 덥다 눈부시다 달콤하다 쌉싸름하다 고소하다 담백하다 향기롭다 부드럽다 깨끗하다 깔끔하다
+        되뇌다 되새기다 곱씹다 삭히다 가라앉다 잦아들다 사그라들다 시들다 퇴색하다 빛바래다 닳다 뭉개지다 엉키다 꼬이다 풀리다 녹아내리다
+        허물어지다 스러지다 흩날리다 깨지다 금가다 갈라지다 저미다 아리다 쓰리다 시리다 사무치다 벅차다 흐드러지다 어우러지다 어울리다
+        어루만지다 보듬다 감싸다 의지하다 맡기다 내어주다 바치다 쳐다보다 응시하다 귀기울이다 새겨듣다 헤아리다 가늠하다 짐작하다 기약하다
+        빌다 묻어나다 배어들다 서성거리다 주저하다 되돌아보다 뒤돌아보다 다독이다 토닥이다 껴안다 쥐다 뻗다 내밀다 거두다 걷어내다 가로지르다
+        에워싸다 감돌다 휘감다 몰아치다 퍼붓다 쏟아붓다 물들이다 수놓다 새기다 지새우다 저물다 여물다 영글다 무르익다 솟아오르다
+      `);
+
+      const ONOMATOPOEIA_LIST = wSplit(`
+        두근두근 콩닥콩닥 쿵쾅쿵쾅 사각사각 바스락 바스락바스락 소곤소곤 속닥속닥 도란도란 알콩달콩 오순도순 반짝반짝
+        초롱초롱 말똥말똥 깜빡깜빡 찰랑찰랑 출렁출렁 졸졸 뚝뚝 주룩주룩 보슬보슬 펑펑 펄펄 살랑살랑 산들산들 솔솔 쌩쌩
+        윙윙 따르릉 딩동 찰칵 딸깍 똑딱똑딱 째깍째깍 쿵쿵 둥둥 딩동댕 아장아장 총총 폴짝폴짝 성큼성큼 터벅터벅 비틀비틀
+        휘청휘청 아슬아슬 조마조마 안절부절 우물쭈물 머뭇머뭇 느릿느릿 어슬렁어슬렁 빙글빙글 데굴데굴 대롱대롱 흔들흔들
+        간질간질 따끈따끈 뜨끈뜨끈 후끈후끈 서늘서늘 싸늘싸늘 오들오들 부르르 훌쩍훌쩍 피식 툴툴 투덜투덜 쫑알쫑알
+        재잘재잘 웅성웅성 수군수군 시끌벅적 북적북적 알록달록 울긋불긋 파릇파릇 노릇노릇 바삭바삭 아삭아삭 쫄깃쫄깃
+        쫀득쫀득 말랑말랑 폭신폭신 보송보송 보들보들 매끈매끈 촉촉 뽀송뽀송 뭉게뭉게 모락모락 폴폴 훅 휙 쓱 싹 뚝
+      `);
+
+      const COLLOQUIAL_EXPRESSIONS = wSplit(`
+        별로야 별로네 별로지 별로고 별로면 별로였어 별거야 별거네 별일없지 그치 그지 맞지 알지 글쎄 글쎄요 아무튼 암튼
+        어쨌든 어쩌지 어떡해 어떡하지 뭐야 뭐지 뭐해 왜그래 왜이래 그럴게 그럴래 그러자 그러게 그러니까 그렇지 그렇구나
+        그렇네 맞네 맞구나 아니네 아닌데 괜찮네 괜찮지 괜찮을걸 좋겠다 좋겠네 부럽다 부럽네 신기해 재밌어 재밌네 심심해
+        귀찮아 배불러 목말라 추워 더워 깜짝이야 다행이야 다행이다 상관없어 신경쓰여 기억나 생각나 헷갈려 속상해 고생했어
+        수고했어 잘했어 잘됐네 축하해 힘내 힘내자 파이팅 조심해 잘가 잘자 안녕 안녕하세요 고마워요 미안해요 사랑해요
+        보고싶다 보고싶었어 기다렸어 반가워 오랜만이야 잘지내 잘지냈어 달래 달래줘 달래봐 달래며 달래고 달래는 달래던
+        달래줄게 달래줄래 안아줄게 감싸줄게 토닥여줘 말해줘 들어줘 지켜줘 믿어줘 기다려줘 채워줘 비워줘 지워줘 보내줘
+        견뎌냈어 버텨냈어 참아냈어 이겨냈어 살아냈어 털어냈어 지워냈어 풀어냈어 남겨뒀어 접어뒀어 미뤄뒀어 담아뒀어 내려놨어
+        털어놨어 잊어버렸어 지워버렸어 잃어버렸어 떠나버렸어 멈춰버렸어 변해버렸어 지나가버렸어 사라져버렸어 말해 그래 이래
+        저래 몰래 설레 바래 헤매 변해 원해 전해 편해 미안해 사랑해 고마워 미워 귀여워 예뻐 멋져 좋아 싫어 괜찮아 보고싶어
+        그리워 외로워 슬퍼 아파 기뻐 행복해 무서워 어려워 쉬워 가까워 멀어 따뜻해 차가워 시원해 포근해 쓸쓸해 조용해 익숙해
+        낯설어 솔직해 다정해 무심해 담담해 차분해 답답해 서운해 섭섭해 억울해 배고파 졸려 피곤해 갈래 할래 올래 볼래 줄래
+        살래 먹을래 잘래 쉴래 놀래 웃을래 울래 걸을래 달릴래 떠날래 남을래 살아 알아 몰라 있어 없어 싶어 맞아 높아 깊어
+        밝아 빨라 많아 커져 멀어져 사라져 울어 웃어 걸어 멈춰 불러 흘러 채워 지워 비워 깨워 태워 다가와 돌아와 떠나가
+        남아줘 먹었어 마셨어 갔어 왔어 봤어 들었어 했어 됐어 줬어 났어 잤어 깼어 웃었어 울었어 걸었어 뛰었어 믿었어 잊었어
+        찾았어 잃었어 열었어 닫았어 사랑해줘 가지마 울지마 잊지마 변하지마 떠나지마 멈추지마 놓지마 미안했어 고마웠어
+        행복했어 좋았어 싫었어 아팠어 그랬어 이랬어 저랬어 어땠어 어디야 언제야 누구야 진짜야 정말이야 아니야 맞아 그래요
+      `);
+
+      const EVERYDAY_HADA_ACTION_ROOTS = wSplit(`
+        연락 약속 걱정 준비 시작 선택 결정 집중 성공 실패 도전 노력 연습 복습 예습 정리 청소 요리 산책 운동 여행 휴식
+        대화 소통 공감 이해 오해 사과 용서 화해 고백 응원 위로 축하 감사 후회 기대 실망 포기 반성 다짐 결심 출근 퇴근
+        야근 이직 취업 입사 퇴사 승진 합격 입학 졸업 휴학 복학 출발 도착 예약 취소 결제 환불 교환 주문 배달 포장 검색
+        저장 삭제 수정 복사 공유 가입 탈퇴 인증 구독 차단 신고 문의 상담 신청 접수 발급 등록 확인 점검 관리 운영 개발
+        설계 제작 편집 촬영 녹음 발표 토론 회의 보고 제안 기획 분석 평가 비교 검토 승인 거절 보류 연기 진행 완료 마감
+        유지 변경 개선 보완 해결 대응 예방 회복 보호 존중 배려 양보 협력 경쟁 참여 기여 헌신 희생 만족 칭찬 비판 설득
+        부탁 거부 허락 금지 제한 확대 축소 증가 감소 상승 하락 변화 발전 성장 성숙 적응 극복 방문 초대 환영 배웅 마중
+        인사 연결 분리 결합 통합 구분 분류 배치 설치 해체 수리 교체 충전 작동 정지 중단 재개 반복 지속 연장 단축 절약
+        소비 저축 투자 대출 상환 이체 송금 입금 출금 환전 정산 계약 거래 판매 구매 대여 반납 기부 후원 봉사 구경 관람
+        감상 체험 탐험 모험 도망 탈출 탐색 발견 발명 창작 표현 묘사 설명 해석 번역 요약 기록 메모 독서 공부 연구 실험
+        관찰 측정 계산 추정 예측 판단 추리 상상 공상 착각 망각 기억 추억 회상 사랑 이별 재회 동행 이사 정착 방황 침묵
+        고민 갈등 방어 승리 패배 화합 신뢰 의심 경계 긴장 이완 흥분 진정 안정 좌절 절망 희망 소망 갈망 열망 동경 존경
+        선망 질투 원망 집착 해방 독립 의존 자립 배신 고집 공개 발산 흡수 반사 진동 붕괴 소멸 생성 탄생 출현 등장 퇴장
+        입장 출입 통과 횡단 우회 회전 이동 운반 전달 수신 발신 응답 질문 대답 토로 호소 하소연 푸념 투정 농담 장난 고생
+        수고 실수 착오 성찰 각성 납득 수긍 인정 부정 반대 찬성 동의 합의 타협 조율 조정 중재 해명 변명 사죄 격려 위안
+        축복 기도 기원 소원 맹세 서약 약혼 결혼 이혼 육아 양육 교육 훈련 단련 수련 명상 조깅 러닝 등산 수영 캠핑 낚시
+        쇼핑 외식 회식 모임 파티 공연 연주 합창 독창 녹화 방송 출연 중계 해설 비평 추천 소개 안내 홍보 광고 영업 유통
+        생산 제조 가공 조립 운송 운전 조종 항해 비행 착륙 이륙 정차 주차 출차 승차 하차 환승 탑승 출국 입국 귀국 체류
+        숙박 관광 유람 순례 답사 견학 참관 응시 지원 선발 채용 임명 발령 전근 파견 출장 외근 근무 복무 은퇴 퇴직 사직
+        복직 휴직 휴업 창업 개업 휴무 마무리 절제 통제 자랑 과시 양해 청혼 프로포즈 데이트 미팅 소개팅 동거 자취 통학
+        통근 등교 하교 조퇴 결석 지각 출석 보충 과외 수강 청강 휴강 보강 재수 편입 유학 교환학생 인턴십 실습 공모전 전시
+        출품 수상 입상 당선 투표 의지 기약 가늠
+      `);
+
+      const EVERYDAY_HADA_ADJ_ROOTS = wSplit(`
+        조용 깔끔 솔직 편안 행복 충분 안전 간단 복잡 확실 정확 유명 소박 화려 신중 성실 친절 차분 다정 무심 순수 명랑
+        쾌활 활발 내성 외향 소심 대범 과감 단호 유연 섬세 투박 세련 단정 수수 고급 저렴 무명 정상 가능 필요 완벽 적합
+        적절 유리 불리 유익 위험 편리 불편 단순 다양 풍부 명확 모호 신속 원활 혼잡 한산 소란 평화 혼란 공정 평등 정당
+        타당 유효 간절 애틋 따뜻 시원 포근 쓸쓸 고요 익숙 담담 덤덤 진지 단단 투명 선명 희미 아득 먹먹 막막 공허 허무
+        답답 서운 섭섭 억울 소중 특별 평범 어색 부족 평온 자유 나른 피곤 달콤 고소 담백 깨끗 산뜻 상쾌 풋풋 상큼 씁쓸
+        개운 후련 통쾌 뿌듯 아련 아찔 아슬 심란 착잡 울적 묵직 가뿐 거뜬 튼튼 탄탄 쫀득 쫄깃 바삭 아삭 촉촉 보송 따끈
+        서늘 싸늘 선선 훈훈 은은 잔잔 꼼꼼 세심 정교 치밀 치열 강렬 열렬 순박 순진 천진 해맑 씩씩 늠름 당당 떳떳 의연
+        태연 초연 담대 대담 용감 영리 총명 현명 지혜 기특 대견 기발 참신 신선 독특 특이 기묘 오묘 신비 몽환 아늑 오붓
+        정겹 다감 온화 온순 겸손 소탈 털털 화끈
+      `);
+
+      const HADA_ACT_ENDS = ['해서','하고','하는','했던','했어','할게','하면','하지','해도','하자','해줘'];
+      const HADA_ADJ_ENDS = ['해서','하고','한','했던','했어','하면','하지','하게','하네','해도'];
+
+      const LYRIC_STEMS_A = wSplit(`
+        살아 알아 찾아 잡아 안아 남아 담아 감아 닦아 막아 밟아 닮아 맑아 밝아 작아 많아 높아 좁아 좋아 닿아 가까워 고마워
+        반가워 무거워 가벼워 차가워 뜨거워 즐거워 괴로워 외로워 그리워 서러워 두려워 부러워 귀여워 아름다워 달라 몰라 빨라
+        골라 올라 흘러 불러 눌러 길러 잘라 말라 갈라 떠나 만나 끝나 빛나 지나 일어나 태어나 피어나 다가와 돌아와 찾아와
+        밀려와 불어와 스며와 피어와 올라와 내려와 들어와 나와 살아가 지나가 흘러가 돌아가 걸어가 날아가 떠나가 달려가 다가가
+      `);
+      const LYRIC_STEMS_EO = wSplit(`
+        울어 웃어 걸어 열어 믿어 묻어 씻어 벗어 먹어 적어 섞어 묶어 꺾어 겪어 젖어 던져 만져 번져 커져 작아져 멀어져 흐려져
+        무뎌져 흩어져 무너져 부서져 사라져 떨어져 쓰러져 넘어져 쏟아져 퍼져 찢어져 끊어져 잊혀져 지워 비워 채워 피워 키워
+        세워 깨워 태워 재워 미뤄 이뤄 다뤄 눌러 그려 내려 열려 울려 들려 팔려 밀려 끌려 떨려 숨겨 남겨 지켜 삼켜 웃겨
+        기다려 버려 가려 멈춰 바꿔 건네 기대 지내 설레 헤매 달래 바래 보내 꺼내 끝내 견뎌 버텨 참아 이겨 피어 녹아 식어
+        얼어 타 흔들어 흔들려 맴돌아 서성여 망설여 속삭여 중얼거려 끄적여
+      `);
+      const LYRIC_STEMS_HA = wSplit(`
+        사랑해 기억해 추억해 후회해 미안해 감사해 행복해 고백해 약속해 위로해 응원해 사과해 용서해 화해해 이해해 오해해
+        고민해 생각해 상상해 기대해 실망해 포기해 도전해 시작해 계속해 반복해 준비해 정리해 선택해 결정해 노력해 연습해
+        기도해 축복해 축하해 질투해 미워해 좋아해 존경해 걱정해 불안해 안심해 편안해 평온해 자유로워 솔직해 다정해 무심해
+        담담해 차분해 진지해 단단해 투명해 선명해 희미해 아득해 먹먹해 막막해 공허해 허무해 답답해 서운해 섭섭해 억울해
+        소중해 특별해 평범해 어색해 복잡해 단순해 완벽해 부족해 충분해 간절해 애틋해 따뜻해 시원해 포근해 쓸쓸해
+      `);
+
+      const NATURAL_ENDINGS = ['서','도','야','요','라','봐','줘','네','지','고','면','까','나','던','는','자','마','게'];
+      const VERB_DICT_SET = new Set(CORE_VERBS_AND_AUX.filter((v) => v.endsWith('다')));
+      const COLLOQUIAL_SET = new Set(COLLOQUIAL_EXPRESSIONS);
+      const BAN_WORDS = new Set(['팔팔']);
+
+      const DICT_ENTRIES = [];
+      const DICT_MAP = new Map();
+      const DOMAIN_LOOKUP = new Map();
+      const INDEX_BY_LEN = new Map();
+      const INDEX_BY_VOWEL = new Map();
+      const INDEX_BY_CHO = new Map();
+      const INDEX_BY_END = new Map();
+
+      function registerEntry(text, domain, meta = {}) {
+        const pure = extractPureHangul(text);
+        if (!pure || BAN_WORDS.has(pure) || DICT_MAP.has(pure)) return;
+        const pron = toPronunciation(pure);
+        const syls = decomposeWord(pron);
+        if (!syls.length) return;
+        const vowels = syls.map((s) => s.jung).join('');
+        const chosung = decomposeWord(pure).map((s) => s.cho).join('');
+        const entry = {
+          word: pure, pron, syls, len: syls.length, vowels, chosung,
+          endChar: pure[pure.length - 1], endPronChar: pron[pron.length - 1],
+          domain,
+          isVerbDict: Boolean(meta.isVerbDict || VERB_DICT_SET.has(pure)),
+          isAdverb: Boolean(meta.isAdverb || EVERYDAY_ADVERB_SET.has(pure)),
+          isColloquial: Boolean(meta.isColloquial || COLLOQUIAL_SET.has(pure)),
+          isModifier: Boolean(meta.isModifier),
+          isGenerated: Boolean(meta.isGenerated),
+          priority: meta.priority ?? 10
+        };
+        DICT_ENTRIES.push(entry);
+        DICT_MAP.set(pure, entry);
+        DOMAIN_LOOKUP.set(pure, domain);
+        if (!INDEX_BY_LEN.has(entry.len)) INDEX_BY_LEN.set(entry.len, []);
+        INDEX_BY_LEN.get(entry.len).push(entry);
+        if (!INDEX_BY_VOWEL.has(vowels)) INDEX_BY_VOWEL.set(vowels, []);
+        INDEX_BY_VOWEL.get(vowels).push(entry);
+        if (!INDEX_BY_CHO.has(chosung)) INDEX_BY_CHO.set(chosung, []);
+        INDEX_BY_CHO.get(chosung).push(entry);
+        if (!INDEX_BY_END.has(entry.endPronChar)) INDEX_BY_END.set(entry.endPronChar, []);
+        INDEX_BY_END.get(entry.endPronChar).push(entry);
+      }
+
+      function buildDictionary() {
+        Object.entries(LEXICON_BY_DOMAIN).forEach(([d, list]) => list.forEach((w) => registerEntry(w, d, { priority: 20 })));
+        EVERYDAY_ADVERB_SET.forEach((w) => registerEntry(w, '일상·부사', { isAdverb: true, priority: 19 }));
+        MODIFIER_ADNOMINALS.forEach((w) => registerEntry(w, '감정·내면', { isModifier: true, priority: 18 }));
+        CORE_VERBS_AND_AUX.forEach((v) => registerEntry(v, '동사·표현', { isVerbDict: v.endsWith('다'), priority: 19 }));
+        COLLOQUIAL_EXPRESSIONS.forEach((c) => registerEntry(c, '발화·관계', { isColloquial: true, priority: 18 }));
+        ONOMATOPOEIA_LIST.forEach((o) => registerEntry(o, '빛·색·소리', { priority: 16 }));
+
+        EVERYDAY_HADA_ACTION_ROOTS.forEach((root) => {
+          if (root.length >= 2) registerEntry(root, '도시·생활', { priority: 17 });
+          if (root.length <= 3) {
+            registerEntry(root + '하다', '동사·표현', { isVerbDict: true, priority: 15 });
+            registerEntry(root + '해', '발화·관계', { isColloquial: true, priority: 13 });
+            HADA_ACT_ENDS.forEach((end) => {
+              const w = root + end;
+              if (w.length <= 5) registerEntry(w, '발화·관계', { isColloquial: true, isGenerated: true, priority: 9 });
+            });
+          }
+        });
+        EVERYDAY_HADA_ADJ_ROOTS.forEach((root) => {
+          if (root.length >= 2) registerEntry(root, '감정·내면', { priority: 16 });
+          if (root.length <= 3) {
+            registerEntry(root + '하다', '감정·내면', { isVerbDict: true, priority: 15 });
+            registerEntry(root + '해', '감정·내면', { isColloquial: true, priority: 13 });
+            HADA_ADJ_ENDS.forEach((end) => {
+              const w = root + end;
+              if (w.length <= 5) registerEntry(w, '감정·내면', { isColloquial: true, isGenerated: true, priority: 9 });
+            });
+          }
+        });
+        [LYRIC_STEMS_A, LYRIC_STEMS_EO, LYRIC_STEMS_HA].forEach((group) => {
+          group.forEach((stem) => {
+            registerEntry(stem, '발화·관계', { isColloquial: true, priority: 15 });
+            NATURAL_ENDINGS.forEach((end) => {
+              const w = stem + end;
+              if (w.length >= 2 && w.length <= 5) registerEntry(w, '발화·관계', { isColloquial: true, isGenerated: true, priority: 8 });
+            });
+          });
+        });
+
+        const PRE = ['첫','새','밤','봄','여름','가을','겨울','별','달','꽃','비','눈','바람','새벽','저녁','아침','마음','손','물','빛','꿈','길','집','방'];
+        const SUF = ['빛','길','소리','향기','바람','노래','편지','기억','마음','시간','하늘','구름','바다','거리','풍경','온기','그림자','하루','계절','약속','인사','미소','눈물','이야기'];
+        PRE.forEach((p) => SUF.forEach((s) => {
+          if (p !== s && (p + s).length <= 4) registerEntry(p + s, '감정·내면', { isGenerated: true, priority: 11 });
+        }));
+      }
+
+      /* =====================================================================
+       * 3. 음운 유사도 & 연상 복합어 감점 엔진
+       * ===================================================================== */
+      const VOWEL_SIM = {
+        'ㅐ|ㅔ':0.99,'ㅒ|ㅖ':0.99,'ㅙ|ㅚ':0.97,'ㅙ|ㅞ':0.97,'ㅚ|ㅞ':0.97,
+        'ㅏ|ㅑ':0.80,'ㅓ|ㅕ':0.80,'ㅗ|ㅛ':0.80,'ㅜ|ㅠ':0.80,'ㅐ|ㅒ':0.82,'ㅔ|ㅖ':0.82,
+        'ㅏ|ㅘ':0.84,'ㅓ|ㅝ':0.84,'ㅕ|ㅝ':0.76,'ㅣ|ㅟ':0.82,'ㅣ|ㅢ':0.82,
+        'ㅡ|ㅓ':0.68,'ㅡ|ㅜ':0.68,'ㅗ|ㅜ':0.66,'ㅏ|ㅓ':0.62,'ㅐ|ㅏ':0.68,'ㅔ|ㅓ':0.68
+      };
+      function vowelSimilarity(v1, v2) {
+        if (v1 === v2) return 1.0;
+        return VOWEL_SIM[v1 + '|' + v2] ?? VOWEL_SIM[v2 + '|' + v1] ?? 0.25;
+      }
+
+      const CODA_GRP = { '':'open','ㄴ':'nasal','ㅁ':'nasal','ㅇ':'nasal','ㄹ':'liquid','ㄱ':'stop','ㄷ':'stop','ㅂ':'stop' };
+      function codaSimilarity(j1, j2) {
+        if (j1 === j2) return 1.0;
+        const g1 = CODA_GRP[j1] || 'other', g2 = CODA_GRP[j2] || 'other';
+        if (g1 === g2) return 0.82;
+        if ((g1 === 'nasal' && g2 === 'liquid') || (g1 === 'liquid' && g2 === 'nasal')) return 0.72;
+        if ((g1 === 'open' && (g2 === 'nasal' || g2 === 'liquid')) || (g2 === 'open' && (g1 === 'nasal' || g1 === 'liquid'))) return 0.58;
+        if (g1 === 'open' || g2 === 'open') return 0.40;
+        return 0.48;
+      }
+
+      const CHO_GRP = {
+        'ㄱ':'velar','ㄲ':'velar','ㅋ':'velar','ㄷ':'alveolar','ㄸ':'alveolar','ㅌ':'alveolar',
+        'ㅂ':'labial','ㅃ':'labial','ㅍ':'labial','ㅅ':'fricative','ㅆ':'fricative',
+        'ㅈ':'affricate','ㅉ':'affricate','ㅊ':'affricate','ㄴ':'nasal','ㅁ':'nasal','ㄹ':'liquid','ㅇ':'glottal','ㅎ':'glottal'
+      };
+      function choSimilarity(c1, c2) {
+        if (c1 === c2) return 1.0;
+        const g1 = CHO_GRP[c1] || 'other', g2 = CHO_GRP[c2] || 'other';
+        if (g1 === g2) return 0.78;
+        if ((g1 === 'nasal' && g2 === 'liquid') || (g1 === 'liquid' && g2 === 'nasal')) return 0.68;
+        if ((g1 === 'fricative' && g2 === 'affricate') || (g1 === 'affricate' && g2 === 'fricative')) return 0.65;
+        if (g1 === 'glottal' || g2 === 'glottal') return 0.52;
+        return 0.36;
+      }
+
+      function syllableSim(a, b) {
+        return vowelSimilarity(a.jung, b.jung) * 0.56 + codaSimilarity(a.jong, b.jong) * 0.28 + choSimilarity(a.cho, b.cho) * 0.16;
+      }
+
+      function calcPronSimilarity(sylsA, sylsB) {
+        if (!sylsA.length || !sylsB.length) return 0;
+        const diff = Math.abs(sylsA.length - sylsB.length);
+        if (diff > 1) return 0;
+        if (diff === 0) {
+          let tot = 0, wSum = 0;
+          for (let i = 0; i < sylsA.length; i++) {
+            const w = i === sylsA.length - 1 ? 1.35 : 1.0;
+            tot += syllableSim(sylsA[i], sylsB[i]) * w;
+            wSum += w;
+          }
+          return Math.round((tot / wSum) * 100);
+        }
+        // ±1음절 유연 정렬: 끝음절 정렬 + 첫음절·끝음절 동시 정렬 중 높은 점수 채택
+        const shorter = sylsA.length < sylsB.length ? sylsA : sylsB;
+        const longer = sylsA.length < sylsB.length ? sylsB : sylsA;
+        let rightTot = 0;
+        for (let i = 0; i < shorter.length; i++) rightTot += syllableSim(shorter[i], longer[i + 1]);
+        const rightScore = (rightTot / shorter.length) * 90;
+
+        let edgeScore = 0;
+        if (shorter.length >= 2) {
+          let edgeTot = syllableSim(shorter[0], longer[0]) * 1.05;
+          let edgeW = 1.05;
+          for (let i = 1; i < shorter.length; i++) {
+            const w = i === shorter.length - 1 ? 1.3 : 1.0;
+            edgeTot += syllableSim(shorter[i], longer[i + 1]) * w;
+            edgeW += w;
+          }
+          edgeScore = (edgeTot / edgeW) * 93;
+        }
+        return Math.round(Math.max(rightScore, edgeScore));
+      }
+
+      function isObviousCompound(targetWord, targetPron, candWord, candPron) {
+        if (!targetWord || !candWord || targetWord === candWord) return false;
+        if (candWord.includes(targetWord) || targetWord.includes(candWord)) return true;
+        if (targetWord.length >= 2 && candWord.length >= 2) {
+          if (candPron.includes(targetPron) || targetPron.includes(candPron)) return true;
+        }
+        return false;
+      }
+
+      const CURATED_SIMILAR = {
+        '세간': { '계간':96,'재간':95,'행간':94,'계단':93,'체감':92,'예감':92,'배반':90,'해안':90,'제안':90,'대안':89,'세상':88,'시간':86,'공간':85,'인간':85,'순간':84 },
+        '행간': { '세간':94,'계간':93,'재간':92,'배반':89,'예감':88,'체감':88,'해안':88,'제안':88,'시간':85,'공간':85,'인간':84,'순간':84 },
+        '윤슬': { '눈물':90,'구슬':89,'이슬':89,'겨울':86,'노을':85,'숨결':84,'물결':84,'하늘':83 },
+        '나무': { '나루':95,'나물':94,'나눔':93,'마루':93,'마주':92,'하루':90,'가루':90,'가뭄':89,'자두':88,'자루':88,'가구':86,'사물':85 },
+        '별로': { '절로':96,'결로':95,'별도':94,'별표':92,'별거':91,'별일':90,'별로야':90,'별로네':89,'별명':85,'별빛':84,'평온':81 },
+        '사랑': { '사람':96,'살아':95,'자랑':94,'바람':93,'파랑':93,'나랑':92,'사탕':90,'마당':86 },
+        '선풍기': { '전등빛':84,'천둥빛':83,'봄향기':82,'분위기':80 },
+        '화투': { '말투':92,'화분':84,'화음':83,'하품':82,'하루':81,'화해':80 },
+        '허투루': { '서투름':91,'서툰':84,'허무함':82,'부르르':82 },
+        '이름': { '이른':93,'기름':92,'시름':92,'이룸':90,'흐름':88,'구름':85,'지금':84 },
+        '영원': { '정원':94,'병원':93,'성원':92,'명언':90,'영혼':89,'응원':88,'평온':86 },
+        '개인': { '애인':94,'매일':91,'내일':91,'주인':86 },
+        '마지막': { '하지만':94,'나지막한':92,'마지못한':90,'가지런한':85,'다시금':82,'아직은':81 },
+        '순간': { '인간':93,'공간':92,'순환':91,'중간':91,'시간':89,'구간':89,'행간':85,'세간':84 },
+        '달래': { '갈래':96,'할래':95,'말해':94,'바래':94,'원래':93,'몰래':93,'설레':92,'차례':91,'노래':91,'그래':90,'이래':90,'저래':90,'달래줘':90,'미래':88,'올래':88,'볼래':88,'줄래':88,'살래':88,'헤매':87 },
+        '달래주다': { '말해주다':95,'바래다주다':91,'달래보다':91,'달래내다':91,'달래두다':91,'보내주다':90,'꺼내주다':90,'안아주다':89,'감싸주다':89,'잡아주다':88,'알아주다':88,'채워주다':87,'나눠주다':87 }
+      };
+
+      function findSimilarRhymes(word, minScore = 75, opts = {}) {
+        const pure = extractPureHangul(word);
+        const pron = toPronunciation(pure);
+        const targetSyls = decomposeWord(pron);
+        if (!targetSyls.length) return [];
+
+        const curated = CURATED_SIMILAR[pure] || {};
+        const candidates = [
+          ...(INDEX_BY_LEN.get(targetSyls.length) || []),
+          ...(INDEX_BY_LEN.get(targetSyls.length + 1) || []),
+          ...(targetSyls.length > 2 ? (INDEX_BY_LEN.get(targetSyls.length - 1) || []) : [])
+        ];
+
+        const creativeList = [];
+        const compoundList = [];
+        const seen = new Set([pure]);
+
+        Object.entries(curated).forEach(([cw, cscore]) => {
+          if (seen.has(cw) || BAN_WORDS.has(cw)) return;
+          seen.add(cw);
+          const entry = DICT_MAP.get(cw);
+          const cPron = entry ? entry.pron : toPronunciation(cw);
+          const compound = isObviousCompound(pure, pron, cw, cPron);
+          const item = {
+            word: cw, pron: cPron, domain: entry ? entry.domain : '추천 라임',
+            score: compound ? Math.min(75, Math.max(70, cscore - 14)) : cscore,
+            isCurated: true, isCompound: compound, isGenerated: false, priority: 30
+          };
+          if (compound) compoundList.push(item);
+          else creativeList.push(item);
+        });
+
+        for (let i = 0; i < candidates.length; i++) {
+          const cand = candidates[i];
+          if (seen.has(cand.word)) continue;
+          if (opts.noGenerated && cand.isGenerated) continue;
+          const rawScore = calcPronSimilarity(targetSyls, cand.syls);
+          const compound = isObviousCompound(pure, pron, cand.word, cand.pron);
+          const finalScore = compound ? Math.min(75, Math.max(0, rawScore - 14)) : Math.min(99, rawScore);
+          if (finalScore >= minScore) {
+            seen.add(cand.word);
+            const item = {
+              word: cand.word, pron: cand.pron, domain: cand.domain, score: finalScore,
+              isCurated: false, isCompound: compound, isGenerated: cand.isGenerated, priority: cand.priority
+            };
+            if (compound) compoundList.push(item);
+            else creativeList.push(item);
+          }
+        }
+
+        const sortFn = (a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.isGenerated !== b.isGenerated) return a.isGenerated ? 1 : -1;
+          return b.priority - a.priority;
+        };
+        creativeList.sort(sortFn);
+        compoundList.sort(sortFn);
+
+        if (opts.excludeCompounds) return creativeList.slice(0, opts.limit || 40);
+        const maxCompounds = Math.min(compoundList.length, 8);
+        return [...creativeList.slice(0, (opts.limit || 60) - maxCompounds), ...compoundList.slice(0, maxCompounds)];
+      }
+
+      /* =====================================================================
+       * 4. 핵심 개편 엔진 A: 활용형·변형 단어 역분석 & 발음 우선 동적 라임
+       * ===================================================================== */
+      // 활용형 생성을 위한 한국어 핵심 어간 풀 (동사/형용사/보조동사)
+      const DYNAMIC_VERB_LEMMAS = Array.from(new Set([
+        ...CORE_VERBS_AND_AUX.filter((v) => v.endsWith('다')),
+        ...EVERYDAY_HADA_ACTION_ROOTS.slice(0, 140).map((r) => r + '하다'),
+        ...EVERYDAY_HADA_ADJ_ROOTS.slice(0, 80).map((r) => r + '하다'),
+        ...wSplit(`
+          위하다 이해하다 비우다 지우다 피우다 키우다 세우다 깨우다 태우다 재우다 채우다 나누다 이루다 미루다 다루다
+          기대다 보내다 꺼내다 끝내다 달래다 설레다 헤매다 바래다 지내다 건네다 지키다 빌리다 이기다 견디다 버티다
+          밀다 길다 빌다 피다 지다 쉬다 뛰다 쥐다 틔우다 씌우다 띠우다 뉘우치다 치우다 피워내다 지워내다 비워내다
+          키워내다 밀어내다 이겨내다 지켜내다 미뤄내다 견뎌내다 버텨내다 참아내다 살아내다 털어내다 풀어내다 써내다
+          그려내다 찾아내다 알아내다 피어나다 일어나다 태어나다 지나다 빛나다 끝나다 떠나다 만나다 벗어나다 자라나다
+          피워두다 비워두다 지워두다 미뤄두다 남겨두다 접어두다 담아두다 숨겨두다 아껴두다 열어두다 닫아두다
+          피워주다 비워주다 지워주다 채워주다 달래주다 말해주다 안아주다 지켜주다 믿어주다 기다려주다 보내주다
+          기대하다 의지하다 기억하다 사랑하다 후회하다 미안하다 감사하다 행복하다 위로하다 응원하다 용서하다 고백하다
+          약속하다 생각하다 상상하다 포기하다 도전하다 시작하다 준비하다 정리하다 선택하다 결정하다 노력하다 기도하다
+          되뇌다 곱씹다 스러지다 사라지다 멀어지다 흐려지다 무뎌지다 부서지다 무너지다 흩어지다 스며들다 물들다 잠들다
+        `)
+      ]));
+
+      // 불규칙 어간 예외 목록
+      const B_IRREG = new Set(wSplit('그립다 외롭다 무섭다 두렵다 어렵다 쉽다 가깝다 가볍다 무겁다 차갑다 뜨겁다 반갑다 고맙다 아쉽다 부럽다 괴롭다 즐겁다 귀엽다 아름답다 곱다 춥다 덥다 눕다 돕다 굽다 줍다 어둡다 서럽다 자유롭다 향기롭다 부드럽다 자연스럽다 눈부시다'));
+      const D_IRREG = new Set(wSplit('걷다 듣다 묻다 깨닫다 싣다 붇다'));
+      const S_IRREG = new Set(wSplit('잇다 짓다 붓다 긋다 낫다 젓다'));
+      const REU_IRREG = new Set(wSplit('모르다 부르다 흐르다 오르다 고르다 다르다 빠르다 마르다 자르다 누르다 기르다 이르다 서두르다 머무르다'));
+
+      // 어간 → 아/어 결합형 (예: 위하→위해, 비우→비워, 기대→기대, 지키→지켜, 빌리→빌려, 미루→미뤄, 피워내→피워내)
+      function makeAeoForm(lemma) {
+        if (!lemma.endsWith('다') || lemma.length < 2) return '';
+        const stem = lemma.slice(0, -1);
+        const lastCh = stem[stem.length - 1];
+        const prefix = stem.slice(0, -1);
+        const d = decomposeChar(lastCh);
+        if (!d) return '';
+
+        // 1. ~하다 → ~해
+        if (lastCh === '하') return prefix + '해';
+        // 2. 르 불규칙 (모르다→몰라, 흐르다→흘러, 미루다 아님)
+        if (REU_IRREG.has(lemma) && lastCh === '르' && prefix.length >= 1) {
+          const prevCh = prefix[prefix.length - 1];
+          const pd = decomposeChar(prevCh);
+          if (pd) {
+            const isBright = pd.jung === 'ㅏ' || pd.jung === 'ㅗ';
+            return prefix.slice(0, -1) + composeChar(pd.cho, pd.jung, 'ㄹ') + (isBright ? '라' : '러');
+          }
+        }
+        // 3. ㅂ 불규칙
+        if (B_IRREG.has(lemma) && d.jong === 'ㅂ') {
+          const base = prefix + composeChar(d.cho, d.jung, '');
+          return base + (lemma === '돕다' || lemma === '곱다' ? '와' : '워');
+        }
+        // 4. ㄷ 불규칙
+        if (D_IRREG.has(lemma) && d.jong === 'ㄷ') {
+          const isBright = d.jung === 'ㅏ' || d.jung === 'ㅗ';
+          return prefix + composeChar(d.cho, d.jung, 'ㄹ') + (isBright ? '아' : '어');
+        }
+        // 5. ㅅ 불규칙
+        if (S_IRREG.has(lemma) && d.jong === 'ㅅ') {
+          const isBright = d.jung === 'ㅏ' || d.jung === 'ㅗ';
+          return prefix + composeChar(d.cho, d.jung, '') + (isBright ? '아' : '어');
+        }
+        // 6. 받침 없는 모음 축약
+        if (!d.jong) {
+          if (d.jung === 'ㅏ' || d.jung === 'ㅓ' || d.jung === 'ㅐ' || d.jung === 'ㅔ') return stem;
+          if (d.jung === 'ㅗ') return prefix + composeChar(d.cho, 'ㅘ', '');
+          if (d.jung === 'ㅜ') return prefix + composeChar(d.cho, 'ㅝ', '');
+          if (d.jung === 'ㅣ') return prefix + composeChar(d.cho, 'ㅕ', '');
+          if (d.jung === 'ㅡ') {
+            let bright = false;
+            if (prefix.length >= 1) {
+              const pd = decomposeChar(prefix[prefix.length - 1]);
+              if (pd && (pd.jung === 'ㅏ' || pd.jung === 'ㅗ')) bright = true;
+            }
+            return prefix + composeChar(d.cho, bright ? 'ㅏ' : 'ㅓ', '');
+          }
+          if (d.jung === 'ㅚ') return prefix + composeChar(d.cho, 'ㅙ', '');
+        }
+        // 7. 일반 받침
+        const isBright = d.jung === 'ㅏ' || d.jung === 'ㅗ';
+        return stem + (isBright ? '아' : '어');
+      }
+
+      // 아/어 결합형에 쌍시옷(ㅆ) 과거 받침 붙이기 (위해→위했, 비워→비웠, 기대→기댔, 피워내→피워냈)
+      function attachPastSs(aeo) {
+        if (!aeo) return '';
+        const last = decomposeChar(aeo[aeo.length - 1]);
+        if (!last || last.jong !== '') return '';
+        return aeo.slice(0, -1) + composeChar(last.cho, last.jung, 'ㅆ');
+      }
+
+      // 어간에 관형형 ㄴ/은, ㄹ/을 붙이기
+      function attachAdnominal(lemma, jongChar) {
+        const stem = lemma.slice(0, -1);
+        const last = decomposeChar(stem[stem.length - 1]);
+        if (!last) return '';
+        if (B_IRREG.has(lemma) && last.jong === 'ㅂ') {
+          return stem.slice(0, -1) + composeChar(last.cho, last.jung, '') + composeChar('ㅇ', 'ㅜ', jongChar);
+        }
+        if (last.jong === 'ㄹ') {
+          return stem.slice(0, -1) + composeChar(last.cho, last.jung, jongChar);
+        }
+        if (!last.jong) {
+          return stem.slice(0, -1) + composeChar(last.cho, last.jung, jongChar);
+        }
+        return stem + composeChar('ㅇ', 'ㅡ', jongChar);
+      }
+
+      // 다양한 활용 어미 키별 실시간 동적 생성기
+      function conjugateLemma(lemma, endingKey) {
+        const stem = lemma.slice(0, -1);
+        const aeo = makeAeoForm(lemma);
+        const past = attachPastSs(aeo);
+        switch (endingKey) {
+          case 'past_deon': return past ? past + '던' : '';
+          case 'past_eo': return past ? past + '어' : '';
+          case 'past_eul_ttae': return past ? past + '을때' : '';
+          case 'past_euni': return past ? past + '으니' : '';
+          case 'past_eumyeon': return past ? past + '으면' : '';
+          case 'past_neunde': return past ? past + '는데' : '';
+          case 'adnom_n': return attachAdnominal(lemma, 'ㄴ');
+          case 'adnom_l': return attachAdnominal(lemma, 'ㄹ');
+          case 'adnom_neun': {
+            const last = decomposeChar(stem[stem.length - 1]);
+            if (last && last.jong === 'ㄹ') return stem.slice(0, -1) + composeChar(last.cho, last.jung, '') + '는';
+            return stem + '는';
+          }
+          case 'deon': return stem + '던';
+          case 'aeo': return aeo;
+          case 'aeo_seo': return aeo ? aeo + '서' : '';
+          case 'go': return stem + '고';
+          case 'myeo': return hasBatchim(stem) && !hasRieulBatchim(stem) ? stem + '으며' : stem + '며';
+          case 'myeonseo': return hasBatchim(stem) && !hasRieulBatchim(stem) ? stem + '으면서' : stem + '면서';
+          case 'jiman': return stem + '지만';
+          case 'neunde': return stem + '는데';
+          case 'nikka': return hasBatchim(stem) && !hasRieulBatchim(stem) ? stem + '으니까' : stem + '니까';
+          case 'myeon': return hasBatchim(stem) && !hasRieulBatchim(stem) ? stem + '으면' : stem + '면';
+          case 'aux_naen': return aeo ? aeo + '낸' : '';
+          case 'aux_nan': return aeo ? aeo + '난' : '';
+          case 'aux_dun': return aeo ? aeo + '둔' : '';
+          case 'aux_jun': return aeo ? aeo + '준' : '';
+          case 'aux_bon': return aeo ? aeo + '본' : '';
+          default: return '';
+        }
+      }
+
+      // 전체 활용형 역분석 테이블 구축 (원형 + 어미 정확 매핑)
+      const INFLECTION_LOOKUP = new Map();
+      const ENDING_SPECS = [
+        { key: 'past_deon', label: '-았던/었던', type: 'adnominal' },
+        { key: 'past_eo', label: '-았어/었어', type: 'predicative' },
+        { key: 'past_eul_ttae', label: '-았을때/었을때', type: 'connective' },
+        { key: 'past_neunde', label: '-았는데/었는데', type: 'connective' },
+        { key: 'adnom_n', label: '-ㄴ/은', type: 'adnominal' },
+        { key: 'adnom_l', label: '-ㄹ/을', type: 'adnominal' },
+        { key: 'adnom_neun', label: '-는', type: 'adnominal' },
+        { key: 'deon', label: '-던', type: 'adnominal' },
+        { key: 'aeo_seo', label: '-아서/어서', type: 'connective' },
+        { key: 'go', label: '-고', type: 'connective' },
+        { key: 'myeo', label: '-(으)며', type: 'connective' },
+        { key: 'myeonseo', label: '-(으)면서', type: 'connective' },
+        { key: 'jiman', label: '-지만', type: 'connective' },
+        { key: 'neunde', label: '-는데', type: 'connective' },
+        { key: 'nikka', label: '-(으)니까', type: 'connective' },
+        { key: 'myeon', label: '-(으)면', type: 'connective' }
+      ];
+
+      const AUX_END_SPECS = [
+        { key: 'aux_naen', label: '-아낸/어낸', type: 'adnominal', tail: '낸' },
+        { key: 'aux_nan', label: '-아난/어난', type: 'adnominal', tail: '난' },
+        { key: 'aux_dun', label: '-아둔/어둔', type: 'adnominal', tail: '둔' },
+        { key: 'aux_jun', label: '-아준/어준', type: 'adnominal', tail: '준' },
+        { key: 'aux_bon', label: '-아본/어본', type: 'adnominal', tail: '본' }
+      ];
+
+      function buildInflectionIndex() {
+        DYNAMIC_VERB_LEMMAS.forEach((lemma) => {
+          ENDING_SPECS.forEach((spec) => {
+            const form = conjugateLemma(lemma, spec.key);
+            if (!form || form.length < 2) return;
+            // 이미 비생성 명사 표제어인 경우(예: '사랑', '사람', '바람', '이름', '세간', '별로', '나무') 덮어쓰지 않음
+            const existing = DICT_MAP.get(form);
+            if (existing && !existing.isGenerated && !existing.isColloquial && !existing.isVerbDict && existing.domain !== '동사·표현') return;
+            if (!INFLECTION_LOOKUP.has(form)) {
+              INFLECTION_LOOKUP.set(form, {
+                form, lemma, endingKey: spec.key, endingLabel: spec.label, morphType: spec.type
+              });
+            }
+          });
+        });
+      }
+
+      // 미등록 활용형도 규칙 기반으로 역분석 (예: 처음 보는 동사 + 었던/었을때/어낸/ㄴ 등)
+      function analyzeInflection(pure) {
+        // 사전 등재 핵심 명사·부사·동사기본형이면 활용형 역분석보다 일반 단어 분석 우선
+        const baseEntry = DICT_MAP.get(pure);
+        if (baseEntry && !baseEntry.isGenerated && !baseEntry.isColloquial && !baseEntry.isModifier && baseEntry.domain !== '발화·관계') {
+          return null;
+        }
+        if (INFLECTION_LOOKUP.has(pure)) {
+          return INFLECTION_LOOKUP.get(pure);
+        }
+        // 규칙 기반 폴백 역분석
+        const rules = [
+          { re: /^(.+)([가-힣])을때$/, key: 'past_eul_ttae', label: '-았을때/었을때', type: 'connective', checkSs: true },
+          { re: /^(.+)([가-힣])던$/, key: 'past_deon', label: '-았던/었던', type: 'adnominal', checkSs: true },
+          { re: /^(.+)([가-힣])어$/, key: 'past_eo', label: '-았어/었어', type: 'predicative', checkSs: true },
+          { re: /^(.+)([가-힣])는데$/, key: 'past_neunde', label: '-았는데/었는데', type: 'connective', checkSs: true },
+          { re: /^(.+)낸$/, key: 'aux_naen', label: '-아낸/어낸', type: 'adnominal' },
+          { re: /^(.+)난$/, key: 'aux_nan', label: '-아난/어난', type: 'adnominal' },
+          { re: /^(.+)둔$/, key: 'aux_dun', label: '-아둔/어둔', type: 'adnominal' },
+          { re: /^(.+)준$/, key: 'aux_jun', label: '-아준/어준', type: 'adnominal' },
+          { re: /^(.+)면서$/, key: 'myeonseo', label: '-(으)면서', type: 'connective' },
+          { re: /^(.+)니까$/, key: 'nikka', label: '-(으)니까', type: 'connective' },
+          { re: /^(.+)지만$/, key: 'jiman', label: '-지만', type: 'connective' },
+          { re: /^(.+)는데$/, key: 'neunde', label: '-는데', type: 'connective' },
+          { re: /^(.+)던$/, key: 'deon', label: '-던', type: 'adnominal' },
+          { re: /^(.+)는$/, key: 'adnom_neun', label: '-는', type: 'adnominal' },
+          { re: /^(.+)며$/, key: 'myeo', label: '-(으)며', type: 'connective' },
+          { re: /^(.+)면$/, key: 'myeon', label: '-(으)면', type: 'connective' },
+          { re: /^(.+)고$/, key: 'go', label: '-고', type: 'connective' }
+        ];
+        for (const r of rules) {
+          const m = pure.match(r.re);
+          if (!m) continue;
+          if (r.checkSs) {
+            const d = decomposeChar(m[2]);
+            if (!d || d.jong !== 'ㅆ') continue;
+            const stemGuess = m[2] === '했' ? (m[1] + '하다') : (m[1] + composeChar(d.cho, d.jung, '') + '다');
+            return { form: pure, lemma: stemGuess, endingKey: r.key, endingLabel: r.label, morphType: r.type };
+          }
+          const baseLemma = r.key === 'aux_naen' ? m[1] + '내다'
+            : r.key === 'aux_nan' ? m[1] + '나다'
+            : r.key === 'aux_dun' ? m[1] + '두다'
+            : r.key === 'aux_jun' ? m[1] + '주다'
+            : m[1] + '다';
+          return { form: pure, lemma: baseLemma, endingKey: r.key, endingLabel: r.label, morphType: r.type };
+        }
+        return null;
+      }
+
+      // 활용형 전용 큐레이션 시드 + 동적 발음 우선 라임 엔진
+      const INFLECTION_CURATED = {
+        '위했던': ['비웠던','지웠던','피웠던','이해했던','기댔던','미뤘던','지켰던','빌렸던','키웠던','이겼던'],
+        '피워낸': ['지워낸','비워낸','키워낸','미뤄낸','밀어낸','이겨낸','피어난','지켜낸','견뎌낸','빌어낸'],
+        '피어난': ['피워낸','지워낸','비워낸','일어난','지나간','태어난','밀어낸','이겨낸'],
+        '피었을때': ['지웠을때','비웠을때','피웠을때','기댔을때','이겼을때','지켰을때','미뤘을때','빌렸을때']
+      };
+
+      // 활용형에서 공통 어미 부분을 떼어낸 '실제 구별 어간부' 추출 (소리가 다른 무관 단어 원천 차단)
+      function extractDistinctStem(word, endingKey) {
+        if (endingKey === 'past_eul_ttae') return word.replace(/을때$/, '');
+        if (endingKey === 'past_deon' || endingKey === 'past_eo') {
+          const body = word.slice(0, -1); // 끝 '던'/'어' 제거 -> 예: 위했, 이해했, 사랑했, 비웠
+          // '했'으로 끝나는 하다동사끼리는 '했' 이전 부분(위 vs 이해 vs 사랑)도 별도 검증
+          return body;
+        }
+        if (endingKey === 'past_neunde' || endingKey === 'myeonseo' || endingKey === 'nikka' || endingKey === 'jiman' || endingKey === 'neunde') {
+          return word.slice(0, -2);
+        }
+        return word.slice(0, -1);
+      }
+
+      function findInflectedRhymes(pure, morphInfo, minScore = 75) {
+        const targetPron = toPronunciation(pure);
+        const targetSyls = decomposeWord(targetPron);
+        const targetStemPart = extractDistinctStem(pure, morphInfo.endingKey);
+        const targetStemSyls = decomposeWord(toPronunciation(targetStemPart));
+        const targetIsHada = targetStemPart.endsWith('했') || morphInfo.lemma.endsWith('하다');
+        const targetBareHada = targetIsHada ? targetStemPart.replace(/했$/, '') : targetStemPart;
+        const targetBareSyls = decomposeWord(toPronunciation(targetBareHada));
+
+        // 1. 같은 어미 계열 + 보조동사 결합형(예: 피워낸 ↔ 피어난) 후보 동적 생성
+        const candidateKeys = [morphInfo.endingKey];
+        if (pure.endsWith('낸')) candidateKeys.push('aux_naen', 'aux_nan', 'adnom_n');
+        else if (pure.endsWith('난')) candidateKeys.push('aux_nan', 'aux_naen', 'adnom_n');
+        else if (pure.endsWith('둔')) candidateKeys.push('aux_dun', 'aux_jun');
+        else if (pure.endsWith('준')) candidateKeys.push('aux_jun', 'aux_dun');
+
+        const rawMap = new Map();
+        // 큐레이션 우선 후보 등록
+        if (INFLECTION_CURATED[pure]) {
+          INFLECTION_CURATED[pure].forEach((w, idx) => {
+            rawMap.set(w, { word: w, source: '활용 라임', curatedBoost: 6 - Math.min(4, Math.floor(idx / 3)) });
+          });
+        }
+
+        // 어간 풀 실시간 결합
+        DYNAMIC_VERB_LEMMAS.forEach((lemma) => {
+          candidateKeys.forEach((ek) => {
+            const form = conjugateLemma(lemma, ek);
+            if (!form || form === pure || form.length < 2 || BAN_WORDS.has(form)) return;
+            if (Math.abs(form.length - pure.length) > 1) return;
+            if (!rawMap.has(form)) {
+              rawMap.set(form, { word: form, lemma, source: `${lemma} 활용`, curatedBoost: 0 });
+            }
+          });
+        });
+
+        const results = [];
+        rawMap.forEach((meta, candWord) => {
+          const candPron = toPronunciation(candWord);
+          const candSyls = decomposeWord(candPron);
+          const fullScore = calcPronSimilarity(targetSyls, candSyls);
+
+          // 어간부(공통 어미 제외) 자체의 발음 유사도 엄격 검증!
+          const candStemPart = extractDistinctStem(candWord, morphInfo.endingKey);
+          const candStemSyls = decomposeWord(toPronunciation(candStemPart));
+          let stemScore = calcPronSimilarity(targetStemSyls, candStemSyls);
+
+          // 둘 다 ~했던(~하다) 계열일 때, '했' 앞의 어근끼리(예: '위' vs '이해' vs '사랑') 추가 엄격 검증
+          if (targetIsHada && candStemPart.endsWith('했') && targetBareSyls.length > 0) {
+            const candBare = candStemPart.replace(/했$/, '');
+            const candBareSyls = decomposeWord(toPronunciation(candBare));
+            if (candBareSyls.length) {
+              // 1음절 '위' vs 2음절 '이해'는 첫음절 '위'↔'이' 모음 흐름 체크
+              const bareSim = calcPronSimilarity(targetBareSyls, candBareSyls);
+              const leadSim = Math.round(syllableSim(targetBareSyls[0], candBareSyls[0]) * 100);
+              stemScore = Math.max(bareSim, Math.round((bareSim * 0.55 + leadSim * 0.45)));
+            }
+          }
+
+          // '피워낸'처럼 끝 1글자('낸'/'난')가 같을 때 앞 2음절('피워' vs '지워'/'비워'/'잡아') 엄격 검증
+          if (pure.length >= 3 && (pure.endsWith('낸') || pure.endsWith('난') || pure.endsWith('둔') || pure.endsWith('준'))) {
+            const tLead = decomposeWord(toPronunciation(pure.slice(0, -1)));
+            const cLead = decomposeWord(toPronunciation(candWord.slice(0, -1)));
+            stemScore = calcPronSimilarity(tLead, cLead);
+          }
+
+          // 어미만 같고 소리가 전혀 다른 단어 철저 배제!
+          const effectiveStemThreshold = meta.curatedBoost > 0 ? 54 : 66;
+          if (stemScore < effectiveStemThreshold) return;
+
+          const compound = isObviousCompound(pure, targetPron, candWord, candPron);
+          let score = Math.round(fullScore * 0.58 + stemScore * 0.42 + meta.curatedBoost);
+          score = compound ? Math.min(75, score - 14) : Math.min(99, score);
+
+          if (score >= minScore) {
+            results.push({
+              word: candWord, pron: candPron, domain: meta.source, score,
+              isCurated: meta.curatedBoost > 0, isCompound: compound, isGenerated: false, priority: 25
+            });
+          }
+        });
+
+        // 일반 사전 유사 발음도 함께 보강 (어간부 유사도가 높은 것만)
+        findSimilarRhymes(pure, Math.max(minScore, 78), { noGenerated: true, limit: 15 }).forEach((r) => {
+          if (!results.some((x) => x.word === r.word)) results.push(r);
+        });
+
+        results.sort((a, b) => {
+          if (a.isCompound !== b.isCompound) return a.isCompound ? 1 : -1;
+          return b.score - a.score;
+        });
+        return results.slice(0, 48);
+      }
+
+      /* =====================================================================
+       * 5. 핵심 개편 엔진 B: 2어절 자동 분리 & 부분 음운 치환 (마지막 순간 / 마지막순간)
+       * ===================================================================== */
+      function detectTwoWordPhrase(rawCleaned) {
+        const parts = rawCleaned.split(' ').filter(Boolean);
+        if (parts.length >= 2) {
+          const p1 = extractPureHangul(parts[0]);
+          const p2 = extractPureHangul(parts.slice(1).join(''));
+          if (p1 && p2) return { part1: p1, part2: p2, display: `${p1} ${p2}`, wasSpaced: true };
+        }
+        const pure = extractPureHangul(rawCleaned);
+        if (pure.length < 4 || pure.length > 10) return null;
+        // 이미 사전에 정식 등재된 단일 단어이거나 단일 활용형이면 2어절로 쪼개지 않음
+        const direct = DICT_MAP.get(pure);
+        if (direct && !direct.isGenerated) return null;
+        if (INFLECTION_LOOKUP.has(pure)) return null;
+
+        // 붙여쓴 입력('마지막순간')을 사전 DB 기반으로 가장 자연스러운 2어절로 자동 분할
+        let best = null;
+        for (let i = 2; i <= pure.length - 2; i++) {
+          const left = pure.slice(0, i);
+          const right = pure.slice(i);
+          const e1 = DICT_MAP.get(left);
+          const e2 = DICT_MAP.get(right);
+          const m1 = INFLECTION_LOOKUP.get(left);
+          const s1 = e1 ? (e1.isGenerated ? 8 : e1.priority) : (m1 ? 14 : 0);
+          const s2 = e2 ? (e2.isGenerated ? 8 : e2.priority) : 0;
+          if (s1 > 0 && s2 > 0) {
+            const score = s1 + s2 + (left.length >= 2 && right.length >= 2 ? 6 : 0);
+            if (!best || score > best.score) best = { part1: left, part2: right, score };
+          }
+        }
+        if (best && best.score >= 28) {
+          return { part1: best.part1, part2: best.part2, display: `${best.part1} ${best.part2}`, wasSpaced: false };
+        }
+        return null;
+      }
+
+      function findPhraseSwapRhymes(phraseInfo, minScore = 75) {
+        const { part1, part2 } = phraseInfo;
+        const strictMin = Math.max(76, minScore);
+        const results = [];
+        const seen = new Set([`${part1} ${part2}`]);
+
+        // 1. 앞단어 음운 치환 (part1과 소리가 실제로 닮은 단어·관형형만!)
+        const p1Morph = analyzeInflection(part1);
+        const p1Alts = p1Morph
+          ? findInflectedRhymes(part1, p1Morph, strictMin)
+          : findSimilarRhymes(part1, strictMin, { excludeCompounds: true, noGenerated: true, limit: 24 });
+
+        p1Alts.forEach((alt) => {
+          if (alt.word === part1 || alt.word === part2 || alt.isCompound) return;
+          // 앞단어 치환 시 명사 앞에 어색한 기본형 동사(~다) 제외
+          if (alt.word.endsWith('다') && !part1.endsWith('다')) return;
+          const combined = `${alt.word} ${part2}`;
+          if (seen.has(combined)) return;
+          seen.add(combined);
+          results.push({
+            word: combined,
+            pron: `${alt.pron} ${toPronunciation(part2)}`,
+            domain: `앞단어 치환 (${part1} → ${alt.word})`,
+            score: alt.score,
+            swapType: 'first',
+            jumpWord: alt.word,
+            isCurated: alt.isCurated,
+            isCompound: false
+          });
+        });
+
+        // 2. 뒷단어 음운 치환 (part2와 소리가 실제로 닮은 단어만!)
+        const p2Morph = analyzeInflection(part2);
+        const p2Alts = p2Morph
+          ? findInflectedRhymes(part2, p2Morph, strictMin)
+          : findSimilarRhymes(part2, strictMin, { excludeCompounds: true, noGenerated: true, limit: 24 });
+
+        p2Alts.forEach((alt) => {
+          if (alt.word === part2 || alt.word === part1 || alt.isCompound) return;
+          if (alt.word.endsWith('다') && !part2.endsWith('다')) return;
+          const combined = `${part1} ${alt.word}`;
+          if (seen.has(combined)) return;
+          seen.add(combined);
+          results.push({
+            word: combined,
+            pron: `${toPronunciation(part1)} ${alt.pron}`,
+            domain: `뒷단어 치환 (${part2} → ${alt.word})`,
+            score: alt.score,
+            swapType: 'second',
+            jumpWord: alt.word,
+            isCurated: alt.isCurated,
+            isCompound: false
+          });
+        });
+
+        results.sort((a, b) => b.score - a.score);
+        return results;
+      }
+
+      /* =====================================================================
+       * 6. 품사·도메인 판별 · 뜻풀이 · 연어 · 구어체 가사 문장 엔진
+       * ===================================================================== */
+      function isVerbDictForm(pure) {
+        if (!pure || pure.length < 2) return false;
+        if (VERB_DICT_SET.has(pure)) return true;
+        return /(주다|보다|내다|두다|놓다|버리다|가다|오다|지다|들다|하다|되다|스럽다)$/.test(pure);
+      }
+      function isColloquialWord(pure) {
+        if (COLLOQUIAL_SET.has(pure)) return true;
+        const e = DICT_MAP.get(pure);
+        return Boolean(e && e.isColloquial);
+      }
+
+      function inferDomain(pure, morphInfo, phraseInfo) {
+        if (phraseInfo) return { domain: '2어절 조합', isKnown: true };
+        if (morphInfo) return { domain: '활용·변형어', isKnown: true };
+        if (EVERYDAY_ADVERB_SET.has(pure)) return { domain: '일상·부사', isKnown: true };
+        if (isVerbDictForm(pure)) return { domain: '동사·표현', isKnown: VERB_DICT_SET.has(pure) || DICT_MAP.has(pure) };
+        if (DOMAIN_LOOKUP.has(pure)) return { domain: DOMAIN_LOOKUP.get(pure), isKnown: true };
+        if (isColloquialWord(pure)) return { domain: '발화·관계', isKnown: true };
+        if (/(역|동|구|시|길|관|원|점|실|방|소|장|터|산|강|호|도)$/.test(pure) && pure.length >= 2) return { domain: '시간·공간', isKnown: false };
+        if (/(감|심|성|력|율|도|권|법|제|론|학)$/.test(pure) && pure.length >= 2) return { domain: '추상·사고', isKnown: false };
+        return { domain: '미등록 어휘', isKnown: false };
+      }
+
+      const CUSTOM_MEANINGS = {
+        '사랑': ['어떤 사람이나 존재를 몹시 아끼고 귀중히 여기는 따뜻한 마음.', '그리움과 설렘, 상처와 위로까지 함께 품게 만드는 가장 깊은 감정.'],
+        '영원': ['시간의 끝이나 한계 없이 언제까지나 변하지 않고 계속됨.', '지금 이 순간이 오래도록 머물길 바라는 간절한 약속의 언어.'],
+        '이름': ['사람이나 사물을 다른 것과 구별하여 부르는 고유한 호칭.', '부르는 순간 그 사람과의 기억과 계절이 함께 떠오르는 소중한 말.'],
+        '화투': ['열두 달의 꽃과 자연을 그린 48장의 패로 즐기는 한국 전통 놀이.', '명절이나 동네 사랑방에서 정겨운 웃음과 손맛을 나누던 생활 놀이.'],
+        '허투루': ['마음이나 정성을 들이지 않고 대충, 아무렇게나 다루는 모양을 뜻하는 부사.', '가사에서는 "허투루 넘기지 않겠다"처럼 진심과 무게감을 강조할 때 자주 쓰입니다.'],
+        '달래': ['상처받거나 지친 마음을 부드럽게 어루만져 진정시키고 위로하는 말·행동.', '홀로 삼켜야 했던 서운함이나 그리움을 조용히 다독이는 따뜻한 구어체 표현.'],
+        '달래주다': ['누군가의 지친 마음이나 슬픔을 곁에서 다정하게 어루만져 위로해 주다.', '거창한 말 대신 따뜻한 시선과 손길로 상처를 감싸 안아 주는 배려의 표현.'],
+        '별로': ['그다지 마음에 들지 않거나 대단하지 않음을 나타내는 일상 부사.', '가사에서는 "사실 난 별로 괜찮지 않아"처럼 속마음을 담담히 드러낼 때 자주 쓰입니다.'],
+        '세간': ['사람들이 모여 사는 세상과 그 안에서 오가는 시선·이야기(世間).', '집안 살림 도구(세간살이)를 뜻하기도 해 세상의 이목과 일상의 흔적 두 결로 폭넓게 쓰입니다.'],
+        '행간': ['글의 줄과 줄 사이, 겉으로 드러난 말 너머에 숨겨진 진심과 여백.', '말하지 못한 마음이나 침묵 속 속뜻을 표현할 때 자주 쓰이는 서정 어휘입니다.'],
+        '윤슬': ['햇빛이나 달빛에 비치어 반짝이는 잔물결을 뜻하는 순우리말.', '그리움이나 아련한 순간의 반짝임을 시각적으로 그려낼 때 널리 쓰입니다.']
+      };
+
+      const CUSTOM_COLLOCATIONS = {
+        '사랑': ['사랑에 빠지다','서툰 사랑','오래된 사랑','사랑이란 말'],
+        '영원': ['영원을 약속하다','영원한 순간','영원이란 말'],
+        '이름': ['이름을 부르다','다정한 이름','잊지 못할 이름'],
+        '화투': ['화투를 치다','화투패를 섞다','명절 화투'],
+        '허투루': ['허투루 넘기다','허투루 듣지 않다','허투루 보내다'],
+        '달래': ['마음을 달래','지친 하루를 달래','혼자 달래'],
+        '달래주다': ['마음을 달래주다','조용히 달래주다','상처를 달래주다'],
+        '별로': ['별로 없어','별로 안 변했어','별로 괜찮지 않아','별로 달라진 건'],
+        '세간': ['세간의 이목','세간의 시선','세간에 떠돌다','오래된 세간'],
+        '행간': ['행간을 읽다','행간에 숨은 뜻','짧은 행간'],
+        '윤슬': ['반짝이는 윤슬','강물 위 윤슬','노을빛 윤슬']
+      };
+
+      function getMeaningInfo(displayWord, pure, domainInfo, morphInfo, phraseInfo) {
+        if (phraseInfo) {
+          return [
+            `'${phraseInfo.part1}' + '${phraseInfo.part2}' 두 어절이 결합된 작사 구절입니다.`,
+            `위 어절 분리 바에서 각 단어를 단독 분석하거나, 발음이 닮은 앞·뒷단어 치환 조합을 바로 활용할 수 있습니다.`
+          ];
+        }
+        if (morphInfo) {
+          return [
+            `원형 '${morphInfo.lemma}'에 어미 '${morphInfo.endingLabel}'이 결합된 활용형 표현입니다.`,
+            `단순 어미 일치가 아니라 어간과 전체 소리가 실제로 닮은 활용 라임만 엄선해 추천합니다.`
+          ];
+        }
+        if (CUSTOM_MEANINGS[pure]) return CUSTOM_MEANINGS[pure];
+        if (EVERYDAY_ADVERB_SET.has(pure)) {
+          return ['일상 대화와 가사에서 동작·감정의 태도를 생생하게 수식하는 부사입니다.', '조사 없이 문장 앞·중간에 자연스럽게 놓여 화자의 호흡을 살립니다.'];
+        }
+        if (isVerbDictForm(pure)) {
+          return ['동작·상태·감정의 변화를 나타내는 한국어 동사·형용사 기본형입니다.', '가사에서는 ~고, ~던, ~는, ~줘 형태로 자연스럽게 활용할 수 있습니다.'];
+        }
+        if (domainInfo.isKnown) {
+          return [`'${domainInfo.domain}' 영역의 한국어 어휘로, 일상과 가사에서 구체적인 장면과 정서를 불러옵니다.`, '유사 발음·연음 라임과 자음·모음 탐색 탭을 함께 활용해 보세요.'];
+        }
+        return ['직접 입력된 어휘를 실시간 발음 변환·라임 엔진으로 분석했습니다.', '품사와 받침에 맞춘 구어체 문장과 유사 발음 추천을 바로 활용할 수 있습니다.'];
+      }
+
+      function getCollocations(displayWord, pure, morphInfo, phraseInfo) {
+        if (phraseInfo) {
+          return [`그 ${displayWord}`, `${attachParticle(displayWord, '을/를')} 기억해`, `${displayWord}까지`, `우리의 ${displayWord}`];
+        }
+        if (morphInfo) {
+          if (morphInfo.morphType === 'adnominal') return [`${pure} 마음`, `${pure} 계절`, `${pure} 시간`, `${pure} 기억`];
+          return [`조용히 ${pure}`, `혼자서 ${pure}`, `끝내 ${pure}`, `아직도 ${pure}`];
+        }
+        if (CUSTOM_COLLOCATIONS[pure]) return CUSTOM_COLLOCATIONS[pure];
+        if (EVERYDAY_ADVERB_SET.has(pure)) return [`${pure} 넘기다`, `${pure} 지나가다`, `${pure} 보내다`, `${pure} 말하다`];
+        if (isVerbDictForm(pure)) { const s = pure.slice(0, -1); return [`조용히 ${pure}`, `마음을 ${s}고`, `가만히 ${s}던`, `끝내 ${s}다`]; }
+        if (ANIMAL_NOUN_SET.has(pure)) return [`작은 ${pure}`, `귀여운 ${pure}`, `${pure}처럼`, `${attachParticle(pure, '을/를')} 닮은`];
+        return [`조용한 ${pure}`, `${attachParticle(pure, '을/를')} 떠올리다`, `${pure} 하나`, `${attachParticle(pure, '이/가')} 남다`];
+      }
+
+      const CUSTOM_LYRICS = {
+        '사랑': [
+          { text: '사랑이란 말은 너무 흔해서 차라리 네 이름을 한 번 더 불렀어', tone: 'echo', tag: '대화·여운' },
+          { text: '서툰 사랑 하나 붙잡고서 그 긴 시간을 버텨 냈나 봐', tone: 'dawn', tag: '새벽·독백' },
+          { text: '사람들 틈에서 바람만 불어도 문득 우리가 했던 사랑이 떠올라', tone: 'hook', tag: '의미 내부라임: 사랑 ↔ 사람 · 바람' },
+          { text: '거창한 약속보다 오늘 하루를 같이 걸어 주는 게 사랑이더라', tone: 'daily', tag: '구어체·일상' }
+        ],
+        '이름': [
+          { text: '네 이름을 부를 때마다 괜히 마음이 먼저 풀리곤 해', tone: 'echo', tag: '대화·여운' },
+          { text: '잊으려 해도 휴대폰 화면에 찍힌 그 이름만 보면 멈칫해', tone: 'dawn', tag: '새벽·독백' },
+          { text: '사람들 속에서 네 이름만 들려도 나도 모르게 고개가 돌아가', tone: 'daily', tag: '구어체·일상' },
+          { text: '이른 아침 문자 창에 뜬 네 이름 하나에 잠이 다 깼어', tone: 'hook', tag: '의미 내부라임: 이름 ↔ 이른' }
+        ],
+        '별로': [
+          { text: '괜찮냐는 네 물음에 웃어 보였지만 사실 난 별로였어', tone: 'echo', tag: '대화·여운' },
+          { text: '시간이 한참 흘렀는데도 네 빈자리는 별로 무뎌지지 않았더라', tone: 'dawn', tag: '새벽·독백' },
+          { text: '별로 달라진 건 없다고 말하면서 밤새 네 이름을 떠올려', tone: 'daily', tag: '구어체·일상' },
+          { text: '별일 없다는 듯 넘겨 보려 해도 마음은 절로 네 쪽으로 기울어', tone: 'hook', tag: '의미 내부라임: 별로 ↔ 별일 · 절로' }
+        ],
+        '세간': [
+          { text: '세간의 시선이 뭐라 하든 우린 그냥 우리 속도대로 걸어가면 돼', tone: 'echo', tag: '대화·여운' },
+          { text: '세간에 떠도는 가벼운 말들보다 네 진심 한마디를 믿기로 했어', tone: 'daily', tag: '구어체·일상' },
+          { text: '행간에 숨겨 둔 마음처럼 세간의 이목을 피해 지켜 온 우리 이야기', tone: 'hook', tag: '의미 내부라임: 세간 ↔ 행간' },
+          { text: '오래된 세간을 정리하다가 서랍 밑에서 잊고 있던 사진 한 장을 꺼냈어', tone: 'dawn', tag: '일상·장면' }
+        ],
+        '달래주다': [
+          { text: '지친 하루 끝에 아무 말 없이 내 마음을 달래주던 네가 떠올라', tone: 'echo', tag: '동사·여운' },
+          { text: '울고 싶던 밤에 조용히 곁을 지키며 나를 달래주던 목소리', tone: 'dawn', tag: '새벽·독백' },
+          { text: '괜찮다고 말해주며 흔들리던 내 하루를 가만히 달래주다', tone: 'hook', tag: '의미 내부라임: 달래주다 ↔ 말해주다' },
+          { text: '서툰 방식이라도 진심을 담아 오늘의 너를 달래주고 싶어', tone: 'daily', tag: '구어체·일상' }
+        ],
+        '위했던': [
+          { text: '너를 위했던 그 계절이 아직도 마음 한구석에 남아 있어', tone: 'dawn', tag: '활용형·독백' },
+          { text: '서툴게 너만 위했던 날들을 이제는 조금 담담히 떠올려', tone: 'echo', tag: '대화·여운' },
+          { text: '모든 걸 비웠던 밤에도 끝내 놓지 못한 건 너를 위했던 진심', tone: 'hook', tag: '활용 내부라임: 위했던 ↔ 비웠던' },
+          { text: '서로를 이해했던 시간만큼 우리가 위했던 마음도 깊었잖아', tone: 'hook', tag: '활용 내부라임: 위했던 ↔ 이해했던' }
+        ],
+        '피워낸': [
+          { text: '차가운 계절 끝에서 조용히 피워낸 작은 온기를 잊지 못해', tone: 'dawn', tag: '활용형·독백' },
+          { text: '아픔을 지워낸 자리에 다시 피워낸 우리의 새로운 하루', tone: 'hook', tag: '활용 내부라임: 피워낸 ↔ 지워낸' },
+          { text: '긴 밤을 이겨낸 끝에 겨우 피워낸 이 마음을 허투루 두고 싶지 않아', tone: 'hook', tag: '활용 내부라임: 피워낸 ↔ 이겨낸' },
+          { text: '별것 아닌 위로들이 모여 오늘의 나를 피워낸 거더라', tone: 'daily', tag: '구어체·일상' }
+        ]
+      };
+
+      const POETIC_SPEECH = new Set(wSplit('고백 약속 위로 안부 인사 농담 푸념 한마디 말투 노래 멜로디 속삭임 이름 별명 진심 거짓말 비밀'));
+      const POETIC_EMOTION = new Set(wSplit('사랑 그리움 외로움 설렘 미련 후회 행복 슬픔 아픔 눈물 미소 여운 기억 추억 희망 용기 자유 평온 영원'));
+      const POETIC_SCENE = new Set(wSplit('하늘 구름 노을 별빛 달빛 햇살 바람 빗물 파도 바다 숲속 정원 골목 창가 카페 새벽 아침 저녁 계절'));
+
+      function generateLyricSentences(displayWord, pure, domainInfo, rhymes, morphInfo, phraseInfo) {
+        const results = [];
+        const seen = new Set();
+        const add = (item) => { if (item && item.text && !seen.has(item.text)) { seen.add(item.text); results.push(item); } };
+
+        if (CUSTOM_LYRICS[pure]) CUSTOM_LYRICS[pure].forEach(add);
+
+        // 1. 2어절 명사구/조합 전용 문장
+        if (phraseInfo) {
+          const d = phraseInfo.display;
+          const ig = attachParticle(d, '이/가'), ur = attachParticle(d, '을/를'), en = attachParticle(d, '은/는');
+          add({ text: `${d}까지 네 손을 놓지 않으려던 그날 밤이 아직도 생생해`, tone: 'dawn', tag: '2어절·독백' });
+          add({ text: `다시 돌아갈 수 있다면 우리의 ${ur} 조금 더 따뜻하게 남기고 싶어`, tone: 'echo', tag: '대화·여운' });
+          add({ text: `아무렇지 않은 척 넘겼던 ${ig} 시간이 흐를수록 더 크게 다가와`, tone: 'daily', tag: '구어체·일상' });
+          add({ text: `누구에게도 말 못 했지만 나에겐 그 ${en} 쉽게 지워지지 않아`, tone: 'dawn', tag: '새벽·독백' });
+          if (rhymes.length) {
+            const topSwap = rhymes[0];
+            add({ text: `${d}을 지나 ${topSwap.word}으로 이어지던 우리의 계절`, tone: 'hook', tag: `부분 치환 라임: ${d} ↔ ${topSwap.word}` });
+          }
+          return results.slice(0, 10);
+        }
+
+        // 2. 활용형·변형 단어 전용 문장
+        if (morphInfo) {
+          const topR = rhymes.find((r) => !r.isCompound);
+          if (morphInfo.morphType === 'adnominal') {
+            add({ text: `서툴게 ${pure} 마음마저 돌이켜 보면 다 진심이었어`, tone: 'echo', tag: '관형형·여운' });
+            add({ text: `조용히 ${pure} 그 계절의 공기가 문득 오늘따라 그리워져`, tone: 'dawn', tag: '새벽·독백' });
+            add({ text: `별것 아닌 하루에 ${pure} 기억 하나가 오래도록 나를 붙잡아`, tone: 'daily', tag: '구어체·일상' });
+            if (topR) add({ text: `${topR.word} 시간 끝에서 다시 마주한 건 결국 우리가 ${pure} 마음`, tone: 'hook', tag: `활용 내부라임: ${pure} ↔ ${topR.word}` });
+          } else if (morphInfo.morphType === 'connective') {
+            add({ text: `조용히 ${pure} 문득 네 얼굴이 제일 먼저 떠올랐어`, tone: 'dawn', tag: '연결형·독백' });
+            add({ text: `아무 말 없이 ${pure} 그날의 온기가 아직도 남아 있어`, tone: 'echo', tag: '대화·여운' });
+            add({ text: `혼자서 ${pure} 지나온 하루가 조금은 대견하게 느껴져`, tone: 'daily', tag: '구어체·일상' });
+            if (topR) add({ text: `${topR.word} 순간보다 ${pure} 지금의 마음이 더 솔직해`, tone: 'hook', tag: `활용 내부라임: ${pure} ↔ ${topR.word}` });
+          } else {
+            add({ text: `긴 말 필요 없이 그냥 오늘 밤엔 솔직하게 ${pure}`, tone: 'echo', tag: '서술형·대화' });
+            add({ text: `창밖을 바라보다가 나도 모르게 조용히 ${pure}`, tone: 'dawn', tag: '새벽·독백' });
+            add({ text: `아무렇지 않은 척 넘기려 했는데 마음은 이미 ${pure}`, tone: 'daily', tag: '구어체·일상' });
+          }
+          return results.slice(0, 10);
+        }
+
+        // 3. 부사 / 동사기본형 / 구어체
+        if (EVERYDAY_ADVERB_SET.has(pure)) {
+          [
+            { text: `네가 남긴 작은 말도 나는 단 한 번을 ${pure} 흘려듣지 않았어`, tone: 'echo', tag: '부사·대화' },
+            { text: `${pure} 지나쳐 버린 어제가 오늘따라 자꾸 마음에 걸려`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `아무렇지 않은 척 ${pure} 웃어넘겼지만 사실은 많이 떨렸어`, tone: 'daily', tag: '구어체·일상' },
+            { text: `오늘 하루만큼은 ${pure} 보내지 않고 내 속도로 천천히 걸을래`, tone: 'hook', tag: '리듬·강조' }
+          ].forEach(add);
+          return results.slice(0, 10);
+        }
+        if (isVerbDictForm(pure)) {
+          const s = pure.slice(0, -1);
+          [
+            { text: `${s}고 싶던 마음만 가슴 한켠에 오래 남아 있어`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `${s}던 그날의 기억이 아직도 또렷하게 남아 있어`, tone: 'echo', tag: '대화·여운' },
+            { text: `${s}다 보니 어느새 어제의 걱정이 조금은 가벼워졌어`, tone: 'daily', tag: '구어체·일상' },
+            { text: `누가 뭐라 해도 오늘은 내 마음 가는 대로 ${s}기로 했어`, tone: 'hook', tag: '리듬·훅' }
+          ].forEach(add);
+          return results.slice(0, 10);
+        }
+        if (isColloquialWord(pure)) {
+          [
+            { text: `괜히 망설이다가 결국 꺼낸 한마디, 오늘따라 너무 ${pure}`, tone: 'echo', tag: '구어체·대화' },
+            { text: `창밖을 바라보며 혼자 조용히 중얼거려 봐, ${pure}`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `긴 말 필요 없이 지금 이 순간만큼은 솔직하게 ${pure}`, tone: 'hook', tag: '리듬·훅' }
+          ].forEach(add);
+          return results.slice(0, 10);
+        }
+
+        // 4. 의미 검증 내부라임 문장
+        if (!PRACTICAL_NOUN_SET.has(pure)) {
+          let addedHook = 0;
+          for (let i = 0; i < rhymes.length && addedHook < 2; i++) {
+            const r = rhymes[i].word;
+            if (!r || r === pure || PRACTICAL_NOUN_SET.has(r)) continue;
+            if (POETIC_SPEECH.has(r)) {
+              add({ text: `${attachParticle(pure, '을/를')} 떠올리다 건넨 짧은 ${r}, 솔직히 좀 떨렸어`, tone: 'hook', tag: `의미 내부라임: ${pure} ↔ ${r}` });
+              addedHook++;
+            } else if (POETIC_EMOTION.has(r)) {
+              add({ text: `${attachParticle(pure, '과/와')} 닮아 있던 그날의 ${attachParticle(r, '이/가')} 아직 마음 한켠에 남아`, tone: 'hook', tag: `의미 내부라임: ${pure} ↔ ${r}` });
+              addedHook++;
+            } else if (POETIC_SCENE.has(r)) {
+              add({ text: `${r} 너머로 문득 떠오르던 ${pure}, 그 장면이 아직 기억나`, tone: 'hook', tag: `의미 내부라임: ${pure} ↔ ${r}` });
+              addedHook++;
+            }
+          }
+        }
+
+        // 5. 도메인별 자연스러운 구어체 문장
+        const ig = attachParticle(pure, '이/가'), ur = attachParticle(pure, '을/를'), en = attachParticle(pure, '은/는'), ro = attachParticle(pure, '으로/로');
+        if (BODY_PART_SET.has(pure)) {
+          [
+            { text: `차가운 밤바람 속에서 조용히 마주했던 너의 ${pure}`, tone: 'dawn', tag: '신체·감각' },
+            { text: `아무 말 하지 않아도 네 ${pure}에서 진심이 다 느껴졌어`, tone: 'daily', tag: '구어체·일상' },
+            { text: `${pure}에 스치던 그날의 기억을 아직도 잊지 못해`, tone: 'echo', tag: '대화·여운' }
+          ].forEach(add);
+        } else if (TIME_NOUN_SET.has(pure)) {
+          [
+            { text: `${ig} 지나고 나면 지금의 걱정도 웃으며 꺼낼 이야기가 될 거야`, tone: 'echo', tag: '시간·여운' },
+            { text: `유난히 길게 느껴지던 그 ${pure}의 공기가 아직도 생생해`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `아무 계획 없이 흘려보낸 ${pure}마저 너와 함께라 좋았어`, tone: 'daily', tag: '구어체·일상' }
+          ].forEach(add);
+        } else if (PLACE_NOUN_SET.has(pure)) {
+          [
+            { text: `불 꺼진 ${pure} 앞을 지나칠 때마다 문득 네 얼굴이 스쳐 가`, tone: 'dawn', tag: '공간·독백' },
+            { text: `익숙한 ${pure}에서 너를 기다리던 그 오후가 제일 따뜻했어`, tone: 'echo', tag: '대화·여운' },
+            { text: `별일 없는 주말에 그냥 ${ro} 발걸음이 향하더라`, tone: 'daily', tag: '구어체·일상' }
+          ].forEach(add);
+        } else if (SPEECH_NOUN_SET.has(pure)) {
+          [
+            { text: `차마 꺼내지 못한 ${pure} 하나가 밤새 머릿속을 맴돌아`, tone: 'dawn', tag: '발화·독백' },
+            { text: `거창한 꾸밈보다 솔직한 ${pure} 하나가 더 큰 위로가 돼`, tone: 'echo', tag: '대화·여운' },
+            { text: `네가 남긴 짧은 ${ig} 오늘 하루를 버티게 해 줬어`, tone: 'daily', tag: '구어체·일상' }
+          ].forEach(add);
+        } else if (ANIMAL_NOUN_SET.has(pure)) {
+          [
+            { text: `골목 끝에서 마주친 작은 ${pure} 하나에 굳어 있던 마음이 사르르 풀렸어`, tone: 'daily', tag: '동물·일상' },
+            { text: `아무 걱정 없이 햇살 아래 쉬고 있는 ${pure}처럼 오늘 하루만은 편해지고 싶어`, tone: 'dawn', tag: '동물·여운' },
+            { text: `가끔은 말없이 곁을 지켜 주는 ${pure} 같은 온기가 필요해`, tone: 'echo', tag: '대화·여운' }
+          ].forEach(add);
+        } else if (domainInfo.domain === '감정·내면') {
+          [
+            { text: `설명하려 할수록 멀어지는 이 ${ur} 그저 노래에 담아 불러 봐`, tone: 'dawn', tag: '감정·독백' },
+            { text: `${ig} 밀려오는 밤이면 괜히 옛날 사진첩을 넘겨 보게 돼`, tone: 'daily', tag: '구어체·일상' },
+            { text: `시간이 흐르면 무뎌질 줄 알았던 ${ig} 오늘따라 더 선명해`, tone: 'echo', tag: '대화·여운' }
+          ].forEach(add);
+        } else if (domainInfo.domain === '자연·계절' || domainInfo.domain === '빛·색·소리') {
+          [
+            { text: `창문을 열자마자 문득 느껴지는 ${pure}의 분위기가 참 좋아`, tone: 'daily', tag: '자연·감각' },
+            { text: `계절이 바뀔 때마다 제일 먼저 떠오르는 건 그날의 ${pure}`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `${ro} 물들어 가던 저녁 하늘 아래 우리 둘이 서 있었지`, tone: 'hook', tag: '리듬·장면' }
+          ].forEach(add);
+        } else if (domainInfo.domain === '음식·미각') {
+          [
+            { text: `지친 퇴근길에 따뜻한 ${pure} 하나면 굳어 있던 마음이 조금 풀려`, tone: 'daily', tag: '일상·위로' },
+            { text: `마주 앉아 ${ur} 나눠 먹으며 별것 아닌 얘기로 웃던 밤`, tone: 'echo', tag: '대화·여운' },
+            { text: `혼자 먹는 ${pure}보다 네가 좋아하던 그 맛이 자꾸 생각나`, tone: 'dawn', tag: '새벽·독백' }
+          ].forEach(add);
+        } else if (domainInfo.domain === '일상·사물' && domainInfo.isKnown && !PRACTICAL_NOUN_SET.has(pure)) {
+          [
+            { text: `오래 곁에 두었던 ${pure} 하나에도 지난 시간의 손때가 묻어 있어`, tone: 'dawn', tag: '사물·기억' },
+            { text: `별생각 없이 꺼내 든 ${ig} 문득 너와의 하루를 불러와`, tone: 'echo', tag: '대화·여운' },
+            { text: `익숙한 ${ur} 바라보며 오늘도 조용히 내 하루를 정리해`, tone: 'daily', tag: '구어체·일상' }
+          ].forEach(add);
+        } else {
+          [
+            { text: `${en} 생각보다 훨씬 조용한 방식으로 내 하루에 스며들어`, tone: 'dawn', tag: '새벽·독백' },
+            { text: `복잡하게 얽힌 ${ur} 잠시 내려놓고 숨을 크게 쉬어 봐`, tone: 'daily', tag: '구어체·일상' },
+            { text: `누군가에겐 사소할지 몰라도 나에겐 오래 남을 ${pure}`, tone: 'echo', tag: '대화·여운' },
+            { text: `서두르지 않아도 괜찮아, ${ig} 제자리를 찾을 때가 올 테니까`, tone: 'hook', tag: '리듬·여운' }
+          ].forEach(add);
+        }
+
+        return results.slice(0, 12);
+      }
+
+      /* =====================================================================
+       * 7. 저장소 · 방식 B API 어댑터 · UI 상태 관리 · 렌더링 · 이벤트 바인딩
+       * ===================================================================== */
+      const STORAGE_KEYS = {
+        customWords: 'sorisajeon_pro_custom_words_v1',
+        favorites: 'sorisajeon_pro_favorites_v1'
+      };
+
+      const MOOD_GROUPS = {
+        all: () => true,
+        emotion: (d) => ['감정·내면', '추상·사고', '신체·감각'].includes(d),
+        nature: (d) => ['자연·계절', '빛·색·소리'].includes(d),
+        timespace: (d) => d === '시간·공간',
+        daily: (d) => ['일상·사물', '도시·생활', '음식·미각', '일상·부사'].includes(d),
+        speech: (d) => d === '발화·관계',
+        verb: (d) => d === '동사·표현' || String(d).includes('활용')
+      };
+
+      const state = {
+        displayWord: '',
+        pureWord: '',
+        pronDetail: null,
+        domainInfo: null,
+        morphInfo: null,
+        phraseInfo: null,
+        rhymes: [],
+        sentences: [],
+        activeTab: 'rhyme',
+        minScore: 75,
+        swapFilter: 'all',
+        moodFilter: 'all',
+        toneFilter: 'all',
+        serverMode: 'local',
+        serverUrl: 'http://localhost:8000',
+        serverWordCount: 0,
+        customWords: [],
+        favorites: []
+      };
+      const el = {};
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // 샌드박스 프리뷰 환경에서 localStorage가 제한될 경우 메모리 상태만 유지
+        }
+      }
+
+      function loadUserVault() {
+        state.customWords = safeReadStorage(STORAGE_KEYS.customWords, []);
+        state.favorites = safeReadStorage(STORAGE_KEYS.favorites, []);
+        state.customWords.forEach((cw) => {
+          if (!cw || !cw.word) return;
+          registerEntry(cw.word, cw.domain || '감정·내면', {
+            priority: 24,
+            isAdverb: cw.domain === '일상·부사',
+            isVerbDict: cw.domain === '동사·표현' && cw.word.endsWith('다')
+          });
+          if (cw.meaning) {
+            CUSTOM_MEANINGS[cw.word] = [cw.meaning, '내 단어장에 직접 추가한 어휘입니다.'];
+          }
+        });
+      }
+
+      function removeEntryFromRuntime(word) {
+        const entry = DICT_MAP.get(word);
+        if (!entry) return;
+        DICT_MAP.delete(word);
+        DOMAIN_LOOKUP.delete(word);
+        const idx = DICT_ENTRIES.indexOf(entry);
+        if (idx >= 0) DICT_ENTRIES.splice(idx, 1);
+        const dropFromMap = (map, key) => {
+          const arr = map.get(key);
+          if (!arr) return;
+          const i = arr.indexOf(entry);
+          if (i >= 0) arr.splice(i, 1);
+        };
+        dropFromMap(INDEX_BY_LEN, entry.len);
+        dropFromMap(INDEX_BY_VOWEL, entry.vowels);
+        dropFromMap(INDEX_BY_CHO, entry.chosung);
+        dropFromMap(INDEX_BY_END, entry.endPronChar);
+      }
+
+      function isFavorited(type, text) {
+        return state.favorites.some((f) => f.type === type && f.text === text);
+      }
+
+      function toggleFavorite(item) {
+        const idx = state.favorites.findIndex((f) => f.type === item.type && f.text === item.text);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('내 저장함에서 제거했습니다');
+        } else {
+          state.favorites.unshift({
+            type: item.type,
+            text: item.text,
+            meta: item.meta || '',
+            sourceWord: state.displayWord || '',
+            createdAt: Date.now()
+          });
+          showToast('내 저장함에 저장했습니다 ★');
+        }
+        safeWriteStorage(STORAGE_KEYS.favorites, state.favorites);
+        updateVaultBadge();
+        renderRhymes();
+        renderSentences();
+        renderVault();
+      }
+
+      function updateDbBadge() {
+        if (!el.dbCountBadge || !el.serverDot) return;
+        if (state.serverMode === 'python') {
+          el.serverDot.className = 'h-2 w-2 rounded-full bg-indigo-500';
+          const cnt = state.serverWordCount || DICT_ENTRIES.length;
+          el.dbCountBadge.textContent = `Python 서버 · ${cnt.toLocaleString()}개`;
+        } else {
+          el.serverDot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+          el.dbCountBadge.textContent = `프리뷰 DB · ${DICT_ENTRIES.length.toLocaleString()}개`;
+        }
+      }
+
+      function updateVaultBadge() {
+        if (!el.vaultCountBadge) return;
+        const total = state.favorites.length + state.customWords.length;
+        el.vaultCountBadge.textContent = String(total);
+      }
+
+      // 방식 B(FastAPI) 통신 어댑터 — 프리뷰 모드에서는 로컬 JS 엔진으로 100% 무오류 동작
+      const EngineClient = {
+        async checkHealth(url) {
+          const cleanUrl = String(url || '').trim().replace(/\/+$/, '');
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2200);
+          try {
+            const res = await fetch(`${cleanUrl}/api/health`, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            return { ok: true, url: cleanUrl, wordCount: Number(data.word_count || 0), engine: data.engine || 'FastAPI + Kiwi' };
+          } catch (err) {
+            clearTimeout(timer);
+            return { ok: false, url: cleanUrl, error: err && err.name === 'AbortError' ? '연결 시간 초과' : '서버 미실행' };
+          }
+        },
+        async fetchRemoteAnalyze(rawInput) {
+          const cleanUrl = state.serverUrl.replace(/\/+$/, '');
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3000);
+          try {
+            const res = await fetch(`${cleanUrl}/api/analyze?q=${encodeURIComponent(rawInput)}&min_score=70`, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.json();
+          } catch (err) {
+            clearTimeout(timer);
+            return null;
+          }
+        },
+        async syncCustomWordRemote(payload) {
+          if (state.serverMode !== 'python') return;
+          try {
+            await fetch(`${state.serverUrl.replace(/\/+$/, '')}/api/words`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          } catch (e) { /* 오프라인 시 로컬 유지 */ }
+        }
+      };
+
+      function cacheDOM() {
+        [
+          'dbCountBadge','serverDot','openAddWordBtn','openServerModalBtn',
+          'searchForm','searchInput','searchBtn','clearBtn','errorBanner','errorText','resultArea',
+          'xrayWord','xrayDomain','xrayStatusBadge','xrayMorphBadge','xrayPron','xraySyllables','xrayVowels',
+          'xrayCoda','xrayEase','xrayEaseBar','xrayMeaningPreview','copyXrayBtn',
+          'phraseSplitBar','phraseSplitChips',
+          'rhymeTitle','rhymeMinScore','rhymeMinScoreVal','rhymeCountBadge','phraseSwapFilter','rhymeMoodFilter','rhymeGrid',
+          'sentenceToneFilter','sentenceList',
+          'phonemeSummary','sameVowelCount','sameVowelGrid','sameChosungCount','sameChosungGrid','endSyllableCount','endSyllableGrid',
+          'meaningList','phonologyTraceList','collocationList','formChipsList',
+          'vaultCountBadge','vaultFavList','vaultCustomWordsList','copyAllFavBtn','exportVaultBtn','vaultAddWordBtn',
+          'addWordModal','closeAddWordBtn','cancelAddWordBtn','addWordForm','newWordInput','newWordPronPreview','newWordDomain','newWordMeaning','addWordError',
+          'serverModal','closeServerModalBtn','doneServerModalBtn','serverModeLabel','serverUrlInput','testServerBtn','serverTestMsg','switchOfflineBtn',
+          'toast','toastMsg'
+        ].forEach((id) => { el[id] = document.getElementById(id); });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!el.toast) return;
+        el.toastMsg.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-4');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-4');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 1800);
+      }
+
+      function copyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(`"${text.length > 24 ? text.slice(0, 24) + '…' : text}" 복사됨`);
+        } catch (e) { showToast('복사에 실패했습니다'); }
+      }
+
+      function showError(msg) { el.errorText.textContent = msg; el.errorBanner.classList.remove('hidden'); el.errorBanner.classList.add('flex'); }
+      function hideError() { el.errorBanner.classList.add('hidden'); el.errorBanner.classList.remove('flex'); }
+      function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+      function renderXray() {
+        const { displayWord, pureWord, pronDetail, domainInfo, morphInfo, phraseInfo } = state;
+        const pronDisplay = phraseInfo
+          ? `${toPronunciation(phraseInfo.part1)} ${toPronunciation(phraseInfo.part2)}`
+          : pronDetail.pron;
+        const syls = pronDetail.syls;
+        const ease = evaluateSingingEase(pronDetail.pron);
+        const meanings = getMeaningInfo(displayWord, pureWord, domainInfo, morphInfo, phraseInfo);
+
+        el.xrayWord.textContent = displayWord;
+        el.xrayPron.textContent = `[${pronDisplay}]`;
+        el.xrayDomain.textContent = domainInfo.domain;
+
+        if (phraseInfo) {
+          el.xrayStatusBadge.textContent = phraseInfo.wasSpaced ? '2어절 조합' : '자동 어절 분리';
+          el.xrayMorphBadge.textContent = `${phraseInfo.part1} + ${phraseInfo.part2}`;
+          el.xrayMorphBadge.classList.remove('hidden');
+        } else if (morphInfo) {
+          el.xrayStatusBadge.textContent = '활용 역분석';
+          el.xrayMorphBadge.textContent = `원형: ${morphInfo.lemma} · 어미: ${morphInfo.endingLabel}`;
+          el.xrayMorphBadge.classList.remove('hidden');
+        } else {
+          el.xrayStatusBadge.textContent = domainInfo.isKnown ? '사전 등재' : '실시간 분석';
+          el.xrayMorphBadge.classList.add('hidden');
+        }
+
+        if (phraseInfo) {
+          el.phraseSplitBar.classList.remove('hidden');
+          el.phraseSplitChips.innerHTML = [phraseInfo.part1, phraseInfo.part2].map((part) => `
+            <button type="button" data-jump="${escapeHtml(part)}" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 transition hover:bg-indigo-600 hover:text-white">
+              <span>${escapeHtml(part)} 단독 분석</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          `).join('');
+        } else {
+          el.phraseSplitBar.classList.add('hidden');
+        }
+
+        el.xrayMeaningPreview.textContent = meanings[0];
+        el.xraySyllables.textContent = phraseInfo ? `${syls.length}음절 (2어절)` : `${syls.length}음절`;
+        el.xrayVowels.textContent = syls.map((s) => s.jung).join(' · ') || '-';
+        el.xrayCoda.textContent = syls.map((s) => s.jong ? s.jong : '○').join(' · ') || '-';
+        el.xrayEase.textContent = `${ease.score}점 (${ease.label})`;
+        el.xrayEaseBar.style.width = `${ease.score}%`;
+      }
+
+      function renderRhymes() {
+        const isPhrase = Boolean(state.phraseInfo);
+        const isMorph = Boolean(state.morphInfo);
+
+        el.rhymeTitle.textContent = isPhrase
+          ? '2어절 부분 음운 치환 라임'
+          : isMorph
+            ? '활용형 발음 우선 동적 라임'
+            : '유사 발음 · 연음 매칭';
+
+        el.phraseSwapFilter.classList.toggle('hidden', !isPhrase);
+        el.phraseSwapFilter.classList.toggle('flex', isPhrase);
+        el.rhymeMoodFilter.classList.toggle('hidden', isPhrase);
+        el.rhymeMoodFilter.classList.toggle('flex', !isPhrase);
+
+        let list = state.rhymes.filter((r) => r.score >= state.minScore);
+        if (isPhrase && state.swapFilter !== 'all') {
+          list = list.filter((r) => r.swapType === state.swapFilter);
+        } else if (!isPhrase && state.moodFilter !== 'all') {
+          const matcher = MOOD_GROUPS[state.moodFilter] || MOOD_GROUPS.all;
+          list = list.filter((r) => matcher(r.domain));
+        }
+
+        el.rhymeCountBadge.textContent = `${list.length}개`;
+
+        if (!list.length) {
+          el.rhymeGrid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">현재 조건(${state.minScore}점+ / 선택 필터)에 맞는 후보가 없습니다. 필터를 '전체'로 바꾸거나 유사도를 조금 낮춰 보세요.</div>`;
+          return;
+        }
+
+        el.rhymeGrid.innerHTML = list.map((item) => {
+          const badgeColor = item.isCompound
+            ? 'bg-slate-100 text-slate-500 ring-slate-200'
+            : item.score >= 90
+              ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+              : item.score >= 82
+                ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
+                : 'bg-slate-100 text-slate-700 ring-slate-200';
+          const cardTone = item.isCompound ? 'border-slate-200/60 bg-slate-50/70' : 'border-slate-200/80 bg-white';
+          const extraTag = item.isCompound
+            ? '<span class="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">연상 복합어</span>'
+            : item.swapType === 'first'
+              ? '<span class="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">앞단어 치환</span>'
+              : item.swapType === 'second'
+                ? '<span class="rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">뒷단어 치환</span>'
+                : '';
+          const jumpTarget = item.jumpWord || item.word;
+          const saved = isFavorited('rhyme', item.word);
+          const starCls = saved
+            ? 'bg-amber-100 text-amber-600 ring-1 ring-inset ring-amber-300'
+            : 'bg-slate-100 text-slate-400 hover:bg-amber-50 hover:text-amber-500';
+          return `
+            <div class="rhyme-card flex items-center justify-between gap-2 rounded-2xl border p-3.5 ${cardTone}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-jump="${escapeHtml(jumpTarget)}" class="truncate text-base font-extrabold text-slate-900 hover:text-indigo-600">${escapeHtml(item.word)}</button>
+                  <span class="rounded-lg px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset ${badgeColor}">${item.score}점</span>
+                  ${extraTag}
+                </div>
+                <div class="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                  <span class="font-mono text-indigo-600">[${escapeHtml(item.pron)}]</span>
+                  <span>·</span>
+                  <span class="truncate">${escapeHtml(item.domain)}</span>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <button type="button" title="즐겨찾기" data-fav-type="rhyme" data-fav-text="${escapeHtml(item.word)}" data-fav-meta="[${escapeHtml(item.pron)}] · ${escapeHtml(item.domain)}" class="flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold transition ${starCls}">${saved ? '★' : '☆'}</button>
+                <button type="button" data-copy="${escapeHtml(item.word)}" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-indigo-600 hover:text-white">복사</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSentences() {
+        const list = state.toneFilter === 'all' ? state.sentences : state.sentences.filter((s) => s.tone === state.toneFilter);
+        if (!list.length) {
+          el.sentenceList.innerHTML = `<div class="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">해당 분위기의 문장이 없습니다. '전체'를 선택해 보세요.</div>`;
+          return;
+        }
+        const target = state.displayWord;
+        el.sentenceList.innerHTML = list.map((item) => {
+          const highlighted = escapeHtml(item.text).replaceAll(
+            escapeHtml(target),
+            `<mark class="rounded bg-indigo-100 px-1 py-0.5 font-extrabold text-indigo-800">${escapeHtml(target)}</mark>`
+          );
+          const saved = isFavorited('sentence', item.text);
+          const starCls = saved
+            ? 'bg-amber-100 text-amber-600 ring-1 ring-inset ring-amber-300'
+            : 'bg-slate-100 text-slate-400 hover:bg-amber-50 hover:text-amber-500';
+          return `
+            <div class="rhyme-card flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center">
+              <div class="space-y-1.5">
+                <span class="inline-block rounded-lg bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">${escapeHtml(item.tag)}</span>
+                <p class="text-[15px] font-medium leading-relaxed text-slate-800">${highlighted}</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                <button type="button" title="문장 즐겨찾기" data-fav-type="sentence" data-fav-text="${escapeHtml(item.text)}" data-fav-meta="${escapeHtml(item.tag)}" class="flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold transition ${starCls}">${saved ? '★' : '☆'}</button>
+                <button type="button" data-copy="${escapeHtml(item.text)}" class="rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-indigo-600 hover:text-white">복사</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPhonemes() {
+        const focusWord = state.phraseInfo ? state.phraseInfo.part2 : state.pureWord;
+        const pron = toPronunciation(focusWord);
+        const vowels = getVowelPattern(pron);
+        const cho = getChosungPattern(focusWord);
+        const endChar = pron[pron.length - 1] || '';
+
+        el.phonemeSummary.innerHTML = state.phraseInfo
+          ? `2어절 <span class="font-bold">"${escapeHtml(state.displayWord)}"</span>의 끝 어절 <span class="font-bold">"${escapeHtml(focusWord)}"</span> <span class="font-mono font-bold text-indigo-700">[${escapeHtml(pron)}]</span> 기준으로 모음 뼈대 <span class="font-mono font-bold">${escapeHtml(vowels)}</span>, 초성 <span class="font-mono font-bold">${escapeHtml(cho)}</span>, 끝음절 <span class="font-bold">${escapeHtml(endChar)}</span> 일치 어휘입니다.`
+          : `<span class="font-bold">"${escapeHtml(focusWord)}"</span>의 발음 <span class="font-mono font-bold text-indigo-700">[${escapeHtml(pron)}]</span> 기준으로 모음 뼈대 <span class="font-mono font-bold">${escapeHtml(vowels)}</span>, 초성 리듬 <span class="font-mono font-bold">${escapeHtml(cho)}</span>, 끝음절 <span class="font-bold">${escapeHtml(endChar)}</span> 일치 어휘입니다.`;
+
+        const sameVowels = (INDEX_BY_VOWEL.get(vowels) || []).filter((e) => e.word !== focusWord).slice(0, 36);
+        const sameCho = (INDEX_BY_CHO.get(cho) || []).filter((e) => e.word !== focusWord).slice(0, 36);
+        const sameEnd = (INDEX_BY_END.get(endChar) || []).filter((e) => e.word !== focusWord && !e.isGenerated).slice(0, 36);
+
+        el.sameVowelCount.textContent = `${sameVowels.length}개`;
+        el.sameChosungCount.textContent = `${sameCho.length}개`;
+        el.endSyllableCount.textContent = `${sameEnd.length}개`;
+
+        const renderChips = (arr, cls) => arr.length
+          ? arr.map((e) => `<button type="button" data-jump="${escapeHtml(e.word)}" class="rounded-xl px-3 py-1.5 text-xs font-bold transition ${cls}">${escapeHtml(e.word)}</button>`).join('')
+          : `<span class="text-xs text-slate-400">일치하는 단어가 없습니다.</span>`;
+
+        el.sameVowelGrid.innerHTML = renderChips(sameVowels, 'bg-indigo-50 text-indigo-800 hover:bg-indigo-600 hover:text-white');
+        el.sameChosungGrid.innerHTML = renderChips(sameCho, 'bg-violet-50 text-violet-800 hover:bg-violet-600 hover:text-white');
+        el.endSyllableGrid.innerHTML = renderChips(sameEnd, 'bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white');
+      }
+
+      function renderMeaning() {
+        const { displayWord, pureWord, domainInfo, morphInfo, phraseInfo, pronDetail } = state;
+        const meanings = getMeaningInfo(displayWord, pureWord, domainInfo, morphInfo, phraseInfo);
+        const collocations = getCollocations(displayWord, pureWord, morphInfo, phraseInfo);
+        const traces = pronDetail.traces;
+
+        el.meaningList.innerHTML = meanings.map((line, i) => `
+          <li class="flex gap-2.5">
+            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-extrabold text-indigo-700">${i + 1}</span>
+            <span>${escapeHtml(line)}</span>
+          </li>
+        `).join('');
+
+        el.phonologyTraceList.innerHTML = traces.length
+          ? traces.map((t) => `<span class="rounded-xl bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-inset ring-amber-200">${escapeHtml(t)}</span>`).join('')
+          : `<span class="rounded-xl bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">표기와 발음이 일치합니다 (음운 변동 없음)</span>`;
+
+        el.collocationList.innerHTML = collocations.map((c) => `
+          <button type="button" data-copy="${escapeHtml(c)}" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">${escapeHtml(c)}</button>
+        `).join('');
+
+        let forms = [];
+        if (phraseInfo) {
+          forms = [attachParticle(displayWord, '이/가'), attachParticle(displayWord, '을/를'), attachParticle(displayWord, '은/는'), `${displayWord}에`, `${displayWord}까지`];
+        } else if (morphInfo) {
+          const lem = morphInfo.lemma;
+          forms = [conjugateLemma(lem, 'past_deon'), conjugateLemma(lem, 'past_eo'), conjugateLemma(lem, 'adnom_n'), conjugateLemma(lem, 'adnom_l'), conjugateLemma(lem, 'myeon'), conjugateLemma(lem, 'past_eul_ttae')].filter(Boolean);
+        } else if (EVERYDAY_ADVERB_SET.has(pureWord)) {
+          forms = [`${pureWord} 없어`, `${pureWord} 달라진 건`, `${pureWord} 지나가다`, `${pureWord} 웃다`];
+        } else if (isVerbDictForm(pureWord)) {
+          const s = pureWord.slice(0, -1);
+          forms = [`${s}고`, `${s}던`, `${s}다 보니`, `${s}기로`, `${s}지 못하고`];
+        } else if (isColloquialWord(pureWord)) {
+          forms = [`${pureWord}요`, `${pureWord}서`, `${pureWord}도`, `${pureWord}야`];
+        } else {
+          forms = ['이/가','을/를','은/는','과/와','으로/로','이야/야'].map((p) => attachParticle(pureWord, p));
+        }
+
+        el.formChipsList.innerHTML = [...new Set(forms)].map((f) => `
+          <button type="button" data-copy="${escapeHtml(f)}" class="rounded-xl bg-indigo-50/80 px-3 py-1.5 text-xs font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white">${escapeHtml(f)}</button>
+        `).join('');
+      }
+
+      function renderVault() {
+        if (!el.vaultFavList || !el.vaultCustomWordsList) return;
+        if (!state.favorites.length) {
+          el.vaultFavList.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 p-5 text-center text-xs text-slate-500">아직 저장한 라임이나 문장이 없습니다. 결과 카드의 ☆ 버튼을 눌러 담아 보세요.</div>`;
+        } else {
+          el.vaultFavList.innerHTML = state.favorites.map((fav, idx) => `
+            <div class="flex items-start justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${fav.type === 'sentence' ? 'bg-violet-100 text-violet-700' : 'bg-amber-100 text-amber-800'}">${fav.type === 'sentence' ? '가사 문장' : '라임 어휘'}</span>
+                  ${fav.sourceWord ? `<span class="text-[11px] font-semibold text-slate-400">from ${escapeHtml(fav.sourceWord)}</span>` : ''}
+                </div>
+                ${fav.type === 'rhyme'
+                  ? `<button type="button" data-jump="${escapeHtml(fav.text)}" class="block truncate text-left text-sm font-extrabold text-slate-900 hover:text-indigo-600">${escapeHtml(fav.text)}</button>`
+                  : `<p class="text-sm font-medium leading-relaxed text-slate-800">${escapeHtml(fav.text)}</p>`
+                }
+                ${fav.meta ? `<div class="text-[11px] text-slate-500">${escapeHtml(fav.meta)}</div>` : ''}
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <button type="button" data-copy="${escapeHtml(fav.text)}" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-indigo-600 hover:text-white">복사</button>
+                <button type="button" data-del-fav="${idx}" title="삭제" class="rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-rose-500 ring-1 ring-inset ring-slate-200 hover:bg-rose-500 hover:text-white">삭제</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (!state.customWords.length) {
+          el.vaultCustomWordsList.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 p-5 text-center text-xs text-slate-500">아직 직접 추가한 단어가 없습니다. 상단의 '+ 단어 추가' 버튼으로 나만의 단어를 등록해 보세요.</div>`;
+        } else {
+          el.vaultCustomWordsList.innerHTML = state.customWords.map((cw, idx) => `
+            <div class="flex items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-3.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-jump="${escapeHtml(cw.word)}" class="truncate text-sm font-extrabold text-slate-900 hover:text-indigo-600">${escapeHtml(cw.word)}</button>
+                  <span class="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200">${escapeHtml(cw.domain)}</span>
+                </div>
+                <div class="mt-0.5 truncate text-[11px] text-slate-500">
+                  <span class="font-mono text-indigo-600">[${escapeHtml(toPronunciation(cw.word))}]</span>
+                  ${cw.meaning ? ` · ${escapeHtml(cw.meaning)}` : ''}
+                </div>
+              </div>
+              <button type="button" data-del-custom="${idx}" class="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-rose-500 ring-1 ring-inset ring-slate-200 hover:bg-rose-500 hover:text-white">삭제</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+        ['rhyme','sentence','phoneme','meaning','vault'].forEach((t) => {
+          const panel = document.getElementById(`panel-${t}`);
+          if (panel) panel.classList.toggle('hidden', t !== tabName);
+        });
+        if (tabName === 'vault') renderVault();
+      }
+
+      async function analyzeWord(rawInput) {
+        try {
+          hideError();
+          const cleaned = cleanHangulWithSpaces(rawInput);
+          const pure = extractPureHangul(cleaned);
+          if (!pure) { showError('분석할 한글 단어나 2어절을 1글자 이상 입력해 주세요.'); return; }
+          if (pure.length > 14) { showError('14글자 이하의 한글 단어 또는 2어절로 입력해 주세요.'); return; }
+
+          // 파이썬 서버 연결 시 원격 분석 시도 (실패 시 오프라인 엔진으로 자동 폴백)
+          if (state.serverMode === 'python') {
+            const remote = await EngineClient.fetchRemoteAnalyze(cleaned);
+            if (remote && remote.displayWord && Array.isArray(remote.rhymes)) {
+              state.displayWord = remote.displayWord;
+              state.pureWord = extractPureHangul(remote.displayWord);
+              state.phraseInfo = remote.phraseInfo || null;
+              state.morphInfo = remote.morphInfo || null;
+              state.pronDetail = toPronunciationDetailed(state.pureWord);
+              if (remote.pron) state.pronDetail.pron = remote.pron;
+              state.domainInfo = remote.domainInfo || { domain: 'Python 분석', isKnown: true };
+              state.rhymes = remote.rhymes;
+              state.sentences = Array.isArray(remote.sentences) && remote.sentences.length
+                ? remote.sentences
+                : generateLyricSentences(state.displayWord, state.pureWord, state.domainInfo, state.rhymes, state.morphInfo, state.phraseInfo);
+              finalizeAnalyzeUI();
+              return;
+            }
+          }
+
+          const phraseInfo = detectTwoWordPhrase(cleaned);
+          const morphInfo = phraseInfo ? null : analyzeInflection(pure);
+          const displayWord = phraseInfo ? phraseInfo.display : pure;
+
+          state.displayWord = displayWord;
+          state.pureWord = pure;
+          state.phraseInfo = phraseInfo;
+          state.morphInfo = morphInfo;
+          state.pronDetail = toPronunciationDetailed(pure);
+          state.domainInfo = inferDomain(pure, morphInfo, phraseInfo);
+
+          if (phraseInfo) {
+            state.rhymes = findPhraseSwapRhymes(phraseInfo, 70);
+          } else if (morphInfo) {
+            state.rhymes = findInflectedRhymes(pure, morphInfo, 70);
+          } else {
+            state.rhymes = findSimilarRhymes(pure, 70);
+          }
+
+          state.sentences = generateLyricSentences(displayWord, pure, state.domainInfo, state.rhymes, morphInfo, phraseInfo);
+          finalizeAnalyzeUI();
+        } catch (err) {
+          console.error(err);
+          showError('분석 중 오류가 발생했습니다. 다른 단어로 다시 시도해 주세요.');
+        }
+      }
+
+      function finalizeAnalyzeUI() {
+        state.swapFilter = 'all';
+        state.moodFilter = 'all';
+        el.searchInput.value = state.displayWord;
+        el.clearBtn.classList.remove('hidden');
+        el.resultArea.classList.remove('hidden');
+
+        el.phraseSwapFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.swap === 'all'));
+        el.rhymeMoodFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.mood === 'all'));
+
+        renderXray();
+        renderRhymes();
+        renderSentences();
+        renderPhonemes();
+        renderMeaning();
+        if (state.activeTab === 'vault') switchTab('rhyme');
+      }
+
+      function openModal(modalEl) {
+        if (!modalEl) return;
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+      }
+      function closeModal(modalEl) {
+        if (!modalEl) return;
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+      }
+
+      function bindEvents() {
+        el.searchForm.addEventListener('submit', (e) => { e.preventDefault(); analyzeWord(el.searchInput.value); });
+        el.searchInput.addEventListener('input', () => { el.clearBtn.classList.toggle('hidden', !el.searchInput.value.trim()); });
+        el.clearBtn.addEventListener('click', () => { el.searchInput.value = ''; el.clearBtn.classList.add('hidden'); el.searchInput.focus(); });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+        el.rhymeMinScore.addEventListener('input', () => {
+          state.minScore = Number(el.rhymeMinScore.value);
+          el.rhymeMinScoreVal.textContent = `${state.minScore}점+`;
+          renderRhymes();
+        });
+
+        el.phraseSwapFilter.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-swap]');
+          if (!btn) return;
+          state.swapFilter = btn.dataset.swap;
+          el.phraseSwapFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRhymes();
+        });
+
+        el.rhymeMoodFilter.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-mood]');
+          if (!btn) return;
+          state.moodFilter = btn.dataset.mood;
+          el.rhymeMoodFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderRhymes();
+        });
+
+        el.sentenceToneFilter.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tone]');
+          if (!btn) return;
+          state.toneFilter = btn.dataset.tone;
+          el.sentenceToneFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          renderSentences();
+        });
+
+        el.copyXrayBtn.addEventListener('click', () => {
+          if (!state.displayWord) return;
+          copyText(`${state.displayWord} ${el.xrayPron.textContent} · ${state.domainInfo.domain}`);
+        });
+
+        // 결과 영역 통합 클릭 위임 (복사 · 단어 이동 · 즐겨찾기 · 저장함 삭제)
+        el.resultArea.addEventListener('click', (e) => {
+          const favBtn = e.target.closest('[data-fav-type]');
+          if (favBtn) {
+            toggleFavorite({
+              type: favBtn.dataset.favType,
+              text: favBtn.dataset.favText,
+              meta: favBtn.dataset.favMeta || ''
+            });
+            return;
+          }
+          const delFavBtn = e.target.closest('[data-del-fav]');
+          if (delFavBtn) {
+            const idx = Number(delFavBtn.dataset.delFav);
+            if (!Number.isNaN(idx) && state.favorites[idx]) {
+              state.favorites.splice(idx, 1);
+              safeWriteStorage(STORAGE_KEYS.favorites, state.favorites);
+              updateVaultBadge();
+              renderVault();
+              renderRhymes();
+              renderSentences();
+              showToast('저장 항목을 삭제했습니다');
+            }
+            return;
+          }
+          const delCustomBtn = e.target.closest('[data-del-custom]');
+          if (delCustomBtn) {
+            const idx = Number(delCustomBtn.dataset.delCustom);
+            if (!Number.isNaN(idx) && state.customWords[idx]) {
+              const removed = state.customWords.splice(idx, 1)[0];
+              safeWriteStorage(STORAGE_KEYS.customWords, state.customWords);
+              if (removed && removed.wasNew) removeEntryFromRuntime(removed.word);
+              updateDbBadge();
+              updateVaultBadge();
+              renderVault();
+              showToast(`"${removed.word}" 단어를 내 단어장에서 삭제했습니다`);
+            }
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy]');
+          if (copyBtn) { copyText(copyBtn.dataset.copy); return; }
+          const jumpBtn = e.target.closest('[data-jump]');
+          if (jumpBtn) {
+            analyzeWord(jumpBtn.dataset.jump);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        // 내 저장함 일괄 복사 & JSON 백업
+        el.copyAllFavBtn.addEventListener('click', () => {
+          if (!state.favorites.length) { showToast('복사할 즐겨찾기가 없습니다'); return; }
+          const lines = state.favorites.map((f) => f.type === 'sentence' ? f.text : `${f.text} ${f.meta}`).join('\n');
+          copyText(lines);
+        });
+
+        el.exportVaultBtn.addEventListener('click', () => {
+          const payload = JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            customWords: state.customWords,
+            favorites: state.favorites
+          }, null, 2);
+          try {
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sorisajeon_my_vault.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('내 저장함 JSON 백업을 내려받았습니다');
+          } catch (e) {
+            copyText(payload);
+          }
+        });
+
+        // 모달 1: 내 단어 추가
+        const openAddWord = () => {
+          el.addWordError.classList.add('hidden');
+          el.newWordInput.value = '';
+          el.newWordMeaning.value = '';
+          el.newWordPronPreview.textContent = '[-]';
+          openModal(el.addWordModal);
+          setTimeout(() => el.newWordInput.focus(), 50);
+        };
+        el.openAddWordBtn.addEventListener('click', openAddWord);
+        el.vaultAddWordBtn.addEventListener('click', openAddWord);
+        el.closeAddWordBtn.addEventListener('click', () => closeModal(el.addWordModal));
+        el.cancelAddWordBtn.addEventListener('click', () => closeModal(el.addWordModal));
+        el.addWordModal.addEventListener('click', (e) => { if (e.target === el.addWordModal) closeModal(el.addWordModal); });
+
+        el.newWordInput.addEventListener('input', () => {
+          const pure = extractPureHangul(el.newWordInput.value);
+          el.newWordPronPreview.textContent = pure ? `[${toPronunciation(pure)}]` : '[-]';
+        });
+
+        el.addWordForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pure = extractPureHangul(el.newWordInput.value);
+          const domain = el.newWordDomain.value;
+          const meaning = el.newWordMeaning.value.trim();
+
+          if (!pure || pure.length < 1 || pure.length > 10) {
+            el.addWordError.textContent = '1~10글자의 순수 한글 단어를 입력해 주세요.';
+            el.addWordError.classList.remove('hidden');
+            return;
+          }
+
+          const wasNew = !DICT_MAP.has(pure);
+          if (wasNew) {
+            registerEntry(pure, domain, {
+              priority: 24,
+              isAdverb: domain === '일상·부사',
+              isVerbDict: domain === '동사·표현' && pure.endsWith('다')
+            });
+          }
+          if (meaning) {
+            CUSTOM_MEANINGS[pure] = [meaning, '내 단어장에 직접 추가한 어휘입니다.'];
+          }
+
+          const existingIdx = state.customWords.findIndex((c) => c.word === pure);
+          const record = { word: pure, domain, meaning, wasNew, createdAt: Date.now() };
+          if (existingIdx >= 0) state.customWords[existingIdx] = record;
+          else state.customWords.unshift(record);
+
+          safeWriteStorage(STORAGE_KEYS.customWords, state.customWords);
+          EngineClient.syncCustomWordRemote(record);
+          updateDbBadge();
+          updateVaultBadge();
+          renderVault();
+          closeModal(el.addWordModal);
+          showToast(wasNew ? `"${pure}" 사전에 등록 완료!` : `"${pure}" 내 단어장에 업데이트됨`);
+          analyzeWord(pure);
+        });
+
+        // 모달 2: 파이썬 로컬 서버 상태
+        el.openServerModalBtn.addEventListener('click', () => {
+          el.serverUrlInput.value = state.serverUrl;
+          el.serverTestMsg.classList.add('hidden');
+          el.serverModeLabel.textContent = state.serverMode === 'python'
+            ? 'Python 로컬 서버 (FastAPI + Kiwi + SQLite)'
+            : '오프라인 프리뷰 엔진 (HTML)';
+          openModal(el.serverModal);
+        });
+        el.closeServerModalBtn.addEventListener('click', () => closeModal(el.serverModal));
+        el.doneServerModalBtn.addEventListener('click', () => closeModal(el.serverModal));
+        el.serverModal.addEventListener('click', (e) => { if (e.target === el.serverModal) closeModal(el.serverModal); });
+
+        el.switchOfflineBtn.addEventListener('click', () => {
+          state.serverMode = 'local';
+          el.serverModeLabel.textContent = '오프라인 프리뷰 엔진 (HTML)';
+          el.serverTestMsg.className = 'mt-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700';
+          el.serverTestMsg.textContent = '오프라인 프리뷰 엔진으로 전환했습니다.';
+          el.serverTestMsg.classList.remove('hidden');
+          updateDbBadge();
+        });
+
+        el.testServerBtn.addEventListener('click', async () => {
+          const url = el.serverUrlInput.value.trim() || 'http://localhost:8000';
+          el.serverTestMsg.className = 'mt-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700';
+          el.serverTestMsg.textContent = '로컬 FastAPI 서버 응답 확인 중...';
+          el.serverTestMsg.classList.remove('hidden');
+
+          const res = await EngineClient.checkHealth(url);
+          if (res.ok) {
+            state.serverMode = 'python';
+            state.serverUrl = res.url;
+            state.serverWordCount = res.wordCount;
+            el.serverModeLabel.textContent = `${res.engine} 연결됨`;
+            el.serverTestMsg.className = 'mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700';
+            el.serverTestMsg.textContent = `연결 성공! SQLite DB ${res.wordCount.toLocaleString()}개 단어와 실시간 연동됩니다.`;
+            updateDbBadge();
+            if (state.displayWord) analyzeWord(state.displayWord);
+          } else {
+            state.serverMode = 'local';
+            el.serverModeLabel.textContent = '오프라인 프리뷰 엔진 (HTML)';
+            el.serverTestMsg.className = 'mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800';
+            el.serverTestMsg.textContent = `아직 파이썬 서버가 켜져 있지 않습니다 (${res.error}). 현재 프리뷰 모드로 모든 UI를 바로 테스트하실 수 있습니다.`;
+            updateDbBadge();
+          }
+        });
+      }
+
+      function initApp() {
+        try {
+          cacheDOM();
+          buildDictionary();
+          loadUserVault();
+          buildInflectionIndex();
+          updateDbBadge();
+          updateVaultBadge();
+          renderVault();
+          bindEvents();
+          analyzeWord('위했던');
+        } catch (err) {
+          console.error('Initialization failed:', err);
+          if (el.errorBanner && el.errorText) showError('초기화 중 오류가 발생했습니다. 페이지를 새로고침해 주세요.');
+        }
+      }
+
+      if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initApp);
+      else initApp();
+    })();
+  </script>
+</body>
+</html>
