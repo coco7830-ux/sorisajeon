@@ -21,8 +21,11 @@
     .tab-btn.active { background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); }
     .pill-btn { transition: all 0.15s ease; }
     .pill-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
-    .rhyme-card { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
-    .rhyme-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.12); border-color: #c7d2fe; }
+    .rhyme-card { transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease; }
+    .rhyme-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.12); border-color: #c7d2fe; }
+    .rhyme-card:active { transform: scale(0.97); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -41,48 +44,48 @@
 </head>
 <body class="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
 
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- 상단 헤더 (모바일 슬림형) -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-3 py-2 sm:px-6 sm:py-3">
+      <div class="flex items-center gap-2">
+        <div class="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm sm:h-9 sm:w-9 sm:rounded-2xl">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">소리사전 Pro</h1>
-            <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200">Mobile v3.7</span>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">소리사전 Pro</h1>
+            <span class="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200">v3.8</span>
           </div>
-          <p class="text-xs text-slate-500">69,000+ 일상어 우선 라임 · 오프라인 모바일 앱</p>
+          <p class="hidden text-[11px] text-slate-500 sm:block">69,000+ 일상어 우선 라임 · 오프라인 모바일 앱</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button id="openAddWordBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98]">
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <div class="flex items-center justify-end gap-1.5">
+        <button id="openAddWordBtn" type="button" class="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.97] sm:px-3 sm:py-1.5 sm:text-xs">
+          <svg class="h-3 w-3 sm:h-3.5 sm:w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span>단어 추가</span>
+          <span>추가</span>
         </button>
-        <button id="openServerModalBtn" type="button" title="파이썬 로컬 서버 연동 상태 확인" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">
+        <button id="openServerModalBtn" type="button" title="DB 및 엔진 상태 확인" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 sm:px-3 sm:py-1.5 sm:text-xs">
           <span id="serverDot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
-          <span id="dbCountBadge">DB 로딩 중...</span>
+          <span id="dbCountBadge">DB 로딩...</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- 메인 컨테이너 -->
-  <main class="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+  <main class="mx-auto max-w-5xl px-2.5 pb-16 pt-2.5 sm:px-6 sm:pt-5">
 
-    <!-- 검색 카드 -->
-    <section class="glass-card rounded-3xl border border-slate-200/90 p-4 shadow-lg shadow-slate-200/50 sm:p-6">
-      <form id="searchForm" class="flex flex-col gap-3 sm:flex-row">
+    <!-- 검색 카드 (모바일 1줄 밀착형) -->
+    <section class="glass-card rounded-2xl border border-slate-200/90 p-2 shadow-sm sm:rounded-3xl sm:p-4">
+      <form id="searchForm" class="flex flex-row gap-1.5 sm:gap-2.5">
         <div class="relative flex-1">
-          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
@@ -91,25 +94,26 @@
             type="text"
             maxlength="20"
             autocomplete="off"
-            placeholder="단어·활용형·2어절 입력 (예: 위했던, 피워낸, 마지막 순간, 세간, 나무, 별로)"
-            class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-3.5 pl-11 pr-11 text-base font-medium text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+            placeholder="단어·활용형·2어절 입력 (예: 위로, 심연, 자장가)"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2 pl-9 pr-8 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 sm:rounded-2xl sm:py-3 sm:pl-11 sm:pr-10 sm:text-base"
           />
-          <button id="clearBtn" type="button" title="입력 지우기" class="hidden absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button id="clearBtn" type="button" title="입력 지우기" class="hidden absolute inset-y-0 right-1.5 my-auto flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
-        <button id="searchBtn" type="submit" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98]">
-          <span>소리 분석하기</span>
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <button id="searchBtn" type="submit" class="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.97] sm:rounded-2xl sm:px-5 sm:py-3 sm:text-sm">
+          <span class="sm:hidden">분석</span>
+          <span class="hidden sm:inline">소리 분석하기</span>
+          <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </button>
       </form>
 
-      <div id="errorBanner" class="mt-3 hidden items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div id="errorBanner" class="mt-2 hidden items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A2 2 0 004.62 20h14.76a2 2 0 001.73-3.32l-7.4-12.82a2 2 0 00-3.42 0z" />
         </svg>
         <span id="errorText"></span>
@@ -117,115 +121,130 @@
     </section>
 
     <!-- 결과 메인 영역 -->
-    <div id="resultArea" class="mt-6 hidden space-y-5 fade-in">
+    <div id="resultArea" class="mt-2.5 hidden space-y-2.5 fade-in sm:mt-4 sm:space-y-4">
 
-      <!-- WORD X-RAY 카드 -->
-      <section class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 px-5 py-5 text-white sm:px-7">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-lg bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-200">WORD X-RAY</span>
-                <span id="xrayDomain" class="rounded-lg bg-indigo-500/30 px-2.5 py-0.5 text-xs font-semibold text-indigo-100 ring-1 ring-inset ring-indigo-300/30">도메인</span>
-                <span id="xrayStatusBadge" class="rounded-lg bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200 ring-1 ring-inset ring-emerald-300/30">사전 등재</span>
-                <span id="xrayMorphBadge" class="hidden rounded-lg bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200 ring-1 ring-inset ring-amber-300/40"></span>
+      <!-- WORD X-RAY 컴팩트 카드 -->
+      <section class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm sm:rounded-3xl">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 px-3 py-2.5 text-white sm:px-5 sm:py-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h2 id="xrayWord" class="text-xl font-extrabold tracking-tight sm:text-2xl">-</h2>
+                <span id="xrayPron" class="rounded-lg bg-white/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300 sm:text-sm">[-]</span>
+                <span id="xrayDomain" class="rounded-md bg-indigo-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-100 ring-1 ring-inset ring-indigo-300/30">도메인</span>
+                <span id="xrayStatusBadge" class="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200 ring-1 ring-inset ring-emerald-300/30">사전 등재</span>
+                <span id="xrayMorphBadge" class="hidden rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 ring-1 ring-inset ring-amber-300/40"></span>
               </div>
-              <div class="mt-2.5 flex flex-wrap items-baseline gap-3">
-                <h2 id="xrayWord" class="text-3xl font-extrabold tracking-tight sm:text-4xl">-</h2>
-                <span id="xrayPron" class="rounded-xl bg-white/10 px-3 py-1 font-mono text-base font-semibold text-amber-300 sm:text-lg">[-]</span>
-              </div>
-              <p id="xrayMeaningPreview" class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">-</p>
+              <p id="xrayMeaningPreview" title="탭하면 전체 뜻을 펼치거나 접습니다" class="mt-1 cursor-pointer truncate text-[11px] leading-snug text-slate-300/80 transition hover:text-white">-</p>
             </div>
-            <button id="copyXrayBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="copyXrayBtn" type="button" class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-white/20 sm:px-3 sm:py-1.5 sm:text-xs">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
-              <span>요약 복사</span>
+              <span class="hidden sm:inline">요약 복사</span>
+              <span class="sm:hidden">복사</span>
             </button>
           </div>
         </div>
 
         <!-- 2어절 자동 분리 원클릭 바 -->
-        <div id="phraseSplitBar" class="hidden border-b border-indigo-100 bg-indigo-50/70 px-5 py-3.5 sm:px-7">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="text-xs font-extrabold text-indigo-800">어절 따로 분석하기</span>
-            <div id="phraseSplitChips" class="flex flex-wrap items-center gap-2"></div>
+        <div id="phraseSplitBar" class="hidden border-b border-indigo-100 bg-indigo-50/70 px-3 py-2 sm:px-5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-indigo-800">어절 분리</span>
+            <div id="phraseSplitChips" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
         </div>
 
-        <!-- X-RAY 음운 지표 -->
-        <div class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 sm:gap-4 sm:p-6">
-          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
-            <div class="text-[11px] font-semibold text-slate-500">음절 · 구조</div>
-            <div id="xraySyllables" class="mt-1 text-lg font-extrabold text-slate-900">-</div>
+        <!-- X-RAY 음운 지표 (한 줄 슬림 바) -->
+        <div class="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto whitespace-nowrap bg-slate-50/90 px-3 py-1.5 text-[11px] sm:px-5 sm:py-2 sm:text-xs">
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-400">음절</span>
+            <span id="xraySyllables" class="font-extrabold text-slate-800">-</span>
           </div>
-          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
-            <div class="text-[11px] font-semibold text-slate-500">모음 패턴 (라임 핵)</div>
-            <div id="xrayVowels" class="mt-1 font-mono text-lg font-extrabold text-indigo-600">-</div>
+          <span class="text-slate-300">·</span>
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-400">모음</span>
+            <span id="xrayVowels" class="font-mono font-extrabold text-indigo-600">-</span>
           </div>
-          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
-            <div class="text-[11px] font-semibold text-slate-500">받침 구조</div>
-            <div id="xrayCoda" class="mt-1 text-base font-bold text-slate-800">-</div>
+          <span class="text-slate-300">·</span>
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-400">받침</span>
+            <span id="xrayCoda" class="font-bold text-slate-700">-</span>
           </div>
-          <div class="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/70">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-slate-500">가창 용이도</span>
-              <span id="xrayEase" class="text-sm font-extrabold text-emerald-600">-</span>
-            </div>
-            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-              <div id="xrayEaseBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
+          <span class="text-slate-300">·</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-400">가창</span>
+            <span id="xrayEase" class="font-extrabold text-emerald-600">-</span>
+            <span class="hidden h-1.5 w-10 overflow-hidden rounded-full bg-slate-200 sm:inline-block">
+              <span id="xrayEaseBar" class="block h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></span>
+            </span>
           </div>
         </div>
       </section>
 
-      <!-- 탭 네비게이션 -->
-      <nav class="flex flex-wrap gap-2 rounded-2xl bg-slate-200/70 p-1.5" aria-label="분석 탭">
-        <button type="button" data-tab="rhyme" class="tab-btn active flex-1 rounded-xl px-3 py-2.5 text-xs font-bold sm:px-4 sm:text-sm">유사 발음 · 연음</button>
-        <button type="button" data-tab="sentence" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">구어체 가사 문장</button>
-        <button type="button" data-tab="phoneme" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">자음 · 모음 탐색</button>
-        <button type="button" data-tab="meaning" class="tab-btn flex-1 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">뜻풀이 · 활용</button>
-        <button type="button" data-tab="vault" class="tab-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 sm:px-4 sm:text-sm">
-          <span>내 저장함</span>
-          <span id="vaultCountBadge" class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800">0</span>
+      <!-- 탭 네비게이션 (모바일 1줄 고정) -->
+      <nav class="grid grid-cols-5 gap-1 rounded-xl bg-slate-200/75 p-1 sm:rounded-2xl sm:p-1.5" aria-label="분석 탭">
+        <button type="button" data-tab="rhyme" class="tab-btn active truncate rounded-lg px-1 py-1.5 text-[11px] font-bold sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs">
+          <span class="sm:hidden">연음·라임</span>
+          <span class="hidden sm:inline">유사 발음 · 연음</span>
+        </button>
+        <button type="button" data-tab="sentence" class="tab-btn truncate rounded-lg px-1 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs">
+          <span class="sm:hidden">가사문장</span>
+          <span class="hidden sm:inline">구어체 가사 문장</span>
+        </button>
+        <button type="button" data-tab="phoneme" class="tab-btn truncate rounded-lg px-1 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs">
+          <span class="sm:hidden">자모탐색</span>
+          <span class="hidden sm:inline">자음 · 모음 탐색</span>
+        </button>
+        <button type="button" data-tab="meaning" class="tab-btn truncate rounded-lg px-1 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs">
+          <span class="sm:hidden">뜻·활용</span>
+          <span class="hidden sm:inline">뜻풀이 · 활용</span>
+        </button>
+        <button type="button" data-tab="vault" class="tab-btn inline-flex items-center justify-center gap-1 truncate rounded-lg px-1 py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-900 sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs">
+          <span class="sm:hidden">저장</span>
+          <span class="hidden sm:inline">내 저장함</span>
+          <span id="vaultCountBadge" class="rounded-full bg-amber-100 px-1 py-0 text-[9px] font-extrabold text-amber-800 sm:px-1.5 sm:text-[10px]">0</span>
         </button>
       </nav>
 
-      <!-- TAB 1: 유사 발음 · 연음 라임 / 활용 동적 라임 / 2어절 부분 치환 -->
-      <section id="panel-rhyme" class="space-y-5">
-        <div class="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h3 id="rhymeTitle" class="text-sm font-extrabold text-slate-800">유사 발음 · 연음 매칭</h3>
-              <span id="rhymeCountBadge" class="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">0개</span>
+      <!-- TAB 1: 유사 발음 · 연음 라임 (모바일 4~5열 고밀도 그리드) -->
+      <section id="panel-rhyme" class="space-y-3">
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-sm sm:rounded-3xl sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <h3 id="rhymeTitle" class="text-xs font-extrabold text-slate-800 sm:text-sm">유사 발음 · 연음</h3>
+              <span id="rhymeCountBadge" class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">0개</span>
+              <div id="gridColsToggle" class="ml-0.5 inline-flex items-center rounded-lg bg-slate-100 p-0.5 text-[10px] font-bold sm:hidden" title="한 줄 개수 조절">
+                <button type="button" data-cols="4" class="cols-btn rounded-md px-1.5 py-0.5 text-slate-500">4열</button>
+                <button type="button" data-cols="5" class="cols-btn active rounded-md bg-white px-1.5 py-0.5 text-indigo-700 shadow-sm">5열</button>
+              </div>
             </div>
-            <div class="flex items-center gap-3">
-              <label for="rhymeMinScore" class="text-xs font-semibold text-slate-500">최소 유사도</label>
-              <input id="rhymeMinScore" type="range" min="70" max="92" step="1" value="75" class="h-1.5 w-28 cursor-pointer accent-indigo-600" />
-              <span id="rhymeMinScoreVal" class="min-w-[3.2rem] rounded-lg bg-indigo-50 px-2 py-1 text-center text-xs font-extrabold text-indigo-700">75점+</span>
+            <div class="flex items-center gap-1.5">
+              <label for="rhymeMinScore" class="text-[11px] font-semibold text-slate-500">유사도</label>
+              <input id="rhymeMinScore" type="range" min="70" max="92" step="1" value="75" class="h-1.5 w-20 cursor-pointer accent-indigo-600 sm:w-28" />
+              <span id="rhymeMinScoreVal" class="min-w-[2.7rem] rounded-md bg-indigo-50 px-1.5 py-0.5 text-center text-[11px] font-extrabold text-indigo-700">75점+</span>
             </div>
           </div>
 
-          <!-- 2어절 부분 음운 치환 필터 (2어절 분석 시에만 노출) -->
-          <div id="phraseSwapFilter" class="mt-4 hidden flex-wrap gap-1.5">
-            <button type="button" data-swap="all" class="pill-btn active rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold">전체 치환</button>
-            <button type="button" data-swap="first" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">앞단어 음운 치환</button>
-            <button type="button" data-swap="second" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">뒷단어 음운 치환</button>
+          <!-- 2어절 부분 음운 치환 필터 -->
+          <div id="phraseSwapFilter" class="mt-2 hidden flex-wrap gap-1">
+            <button type="button" data-swap="all" class="pill-btn active rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold">전체 치환</button>
+            <button type="button" data-swap="first" class="pill-btn rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">앞단어 치환</button>
+            <button type="button" data-swap="second" class="pill-btn rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">뒷단어 치환</button>
           </div>
 
-          <!-- 분위기·의미 도메인 필터 (단일어·활용형 분석 시 노출) -->
-          <div id="rhymeMoodFilter" class="mt-4 flex flex-wrap items-center gap-1.5">
-            <span class="mr-1 text-[11px] font-bold text-slate-400">분위기 결</span>
-            <button type="button" data-mood="all" class="pill-btn active rounded-xl border border-slate-200 px-2.5 py-1 text-xs font-bold">전체</button>
-            <button type="button" data-mood="emotion" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">감성·서정</button>
-            <button type="button" data-mood="nature" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">자연·빛</button>
-            <button type="button" data-mood="timespace" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">시간·공간</button>
-            <button type="button" data-mood="daily" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">일상·생활</button>
-            <button type="button" data-mood="speech" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">발화·관계</button>
-            <button type="button" data-mood="verb" class="pill-btn rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600">동사·활용</button>
+          <!-- 분위기·의미 도메인 필터 (1줄 가로 스크롤) -->
+          <div id="rhymeMoodFilter" class="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto pb-0.5">
+            <button type="button" data-mood="all" class="pill-btn active shrink-0 rounded-lg border border-slate-200 px-2 py-0.5 text-[11px] font-bold">전체</button>
+            <button type="button" data-mood="emotion" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">감성</button>
+            <button type="button" data-mood="nature" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">자연·빛</button>
+            <button type="button" data-mood="timespace" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">시공간</button>
+            <button type="button" data-mood="daily" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">일상</button>
+            <button type="button" data-mood="speech" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">관계</button>
+            <button type="button" data-mood="verb" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">동사</button>
           </div>
 
-          <div id="rhymeGrid" class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+          <div id="rhymeGrid" class="mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-6 lg:grid-cols-7 sm:gap-1.5"></div>
         </div>
       </section>
 
@@ -2081,6 +2100,7 @@
         sentences: [],
         activeTab: 'rhyme',
         minScore: 75,
+        gridCols: 5,
         swapFilter: 'all',
         moodFilter: 'all',
         toneFilter: 'all',
@@ -2240,7 +2260,7 @@
           'xrayWord','xrayDomain','xrayStatusBadge','xrayMorphBadge','xrayPron','xraySyllables','xrayVowels',
           'xrayCoda','xrayEase','xrayEaseBar','xrayMeaningPreview','copyXrayBtn',
           'phraseSplitBar','phraseSplitChips',
-          'rhymeTitle','rhymeMinScore','rhymeMinScoreVal','rhymeCountBadge','phraseSwapFilter','rhymeMoodFilter','rhymeGrid',
+          'rhymeTitle','rhymeMinScore','rhymeMinScoreVal','rhymeCountBadge','gridColsToggle','phraseSwapFilter','rhymeMoodFilter','rhymeGrid',
           'sentenceToneFilter','sentenceList',
           'phonemeSummary','sameVowelCount','sameVowelGrid','sameChosungCount','sameChosungGrid','endSyllableCount','endSyllableGrid',
           'meaningList','phonologyTraceList','collocationList','formChipsList',
@@ -2317,11 +2337,13 @@
         }
 
         el.xrayMeaningPreview.textContent = meanings[0];
-        el.xraySyllables.textContent = phraseInfo ? `${syls.length}음절 (2어절)` : `${syls.length}음절`;
-        el.xrayVowels.textContent = syls.map((s) => s.jung).join(' · ') || '-';
-        el.xrayCoda.textContent = syls.map((s) => s.jong ? s.jong : '○').join(' · ') || '-';
-        el.xrayEase.textContent = `${ease.score}점 (${ease.label})`;
-        el.xrayEaseBar.style.width = `${ease.score}%`;
+        el.xrayMeaningPreview.classList.add('truncate');
+        el.xraySyllables.textContent = phraseInfo ? `${syls.length}음절(2)` : `${syls.length}음절`;
+        el.xrayVowels.textContent = syls.map((s) => s.jung).join('·') || '-';
+        el.xrayCoda.textContent = syls.map((s) => s.jong ? s.jong : '○').join('·') || '-';
+        el.xrayEase.textContent = `${ease.score}점`;
+        el.xrayEase.title = `${ease.score}점 (${ease.label})`;
+        if (el.xrayEaseBar) el.xrayEaseBar.style.width = `${ease.score}%`;
       }
 
       function renderRhymes() {
@@ -2329,15 +2351,27 @@
         const isMorph = Boolean(state.morphInfo);
 
         el.rhymeTitle.textContent = isPhrase
-          ? '2어절 부분 음운 치환 라임'
+          ? '2어절 치환 라임'
           : isMorph
-            ? '활용형 발음 우선 동적 라임'
-            : '유사 발음 · 연음 매칭';
+            ? '활용형 라임'
+            : '유사 발음 · 연음';
 
         el.phraseSwapFilter.classList.toggle('hidden', !isPhrase);
         el.phraseSwapFilter.classList.toggle('flex', isPhrase);
         el.rhymeMoodFilter.classList.toggle('hidden', isPhrase);
         el.rhymeMoodFilter.classList.toggle('flex', !isPhrase);
+        if (el.gridColsToggle) {
+          el.gridColsToggle.classList.toggle('hidden', isPhrase);
+        }
+
+        // 그리드 열 수 적용 (일반 단어: 4열 또는 5열 선택 / 2어절: 2열)
+        if (isPhrase) {
+          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4';
+        } else if (state.gridCols === 4) {
+          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-7';
+        } else {
+          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-6 lg:grid-cols-7 sm:gap-1.5';
+        }
 
         let list = state.rhymes.filter((r) => r.score >= state.minScore);
         if (isPhrase && state.swapFilter !== 'all') {
@@ -2350,49 +2384,51 @@
         el.rhymeCountBadge.textContent = `${list.length}개`;
 
         if (!list.length) {
-          el.rhymeGrid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">현재 조건(${state.minScore}점+ / 선택 필터)에 맞는 후보가 없습니다. 필터를 '전체'로 바꾸거나 유사도를 조금 낮춰 보세요.</div>`;
+          el.rhymeGrid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">조건(${state.minScore}점+)에 맞는 후보가 없습니다. 유사도를 조금 낮춰 보세요.</div>`;
           return;
         }
 
         el.rhymeGrid.innerHTML = list.map((item) => {
           const badgeColor = item.isCompound
-            ? 'bg-slate-100 text-slate-500 ring-slate-200'
+            ? 'bg-slate-100 text-slate-500'
             : item.score >= 90
-              ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+              ? 'bg-emerald-50 text-emerald-700'
               : item.score >= 82
-                ? 'bg-indigo-50 text-indigo-700 ring-indigo-200'
-                : 'bg-slate-100 text-slate-700 ring-slate-200';
-          const cardTone = item.isCompound ? 'border-slate-200/60 bg-slate-50/70' : 'border-slate-200/80 bg-white';
-          const extraTag = item.isCompound
-            ? '<span class="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">연상 복합어</span>'
-            : item.swapType === 'first'
-              ? '<span class="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">앞단어 치환</span>'
-              : item.swapType === 'second'
-                ? '<span class="rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">뒷단어 치환</span>'
-                : '';
+                ? 'bg-indigo-50 text-indigo-700'
+                : 'bg-slate-100 text-slate-600';
+          const cardTone = item.isCompound
+            ? 'border-slate-200/70 bg-slate-50/70'
+            : item.score >= 90
+              ? 'border-emerald-200/70 bg-white'
+              : 'border-slate-200/80 bg-white';
           const jumpTarget = item.jumpWord || item.word;
           const saved = isFavorited('rhyme', item.word);
           const starCls = saved
-            ? 'bg-amber-100 text-amber-600 ring-1 ring-inset ring-amber-300'
-            : 'bg-slate-100 text-slate-400 hover:bg-amber-50 hover:text-amber-500';
+            ? 'text-amber-500'
+            : 'text-slate-300 hover:text-amber-500';
+
+          const subText = item.pron && item.pron !== item.word
+            ? `[${item.pron}]`
+            : item.isCompound
+              ? '복합어'
+              : String(item.domain || '').split('·')[0];
+          const subTone = item.pron && item.pron !== item.word ? 'font-mono text-indigo-500/90' : 'text-slate-400';
+
           return `
-            <div class="rhyme-card flex items-center justify-between gap-2 rounded-2xl border p-3.5 ${cardTone}">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" data-jump="${escapeHtml(jumpTarget)}" class="truncate text-base font-extrabold text-slate-900 hover:text-indigo-600">${escapeHtml(item.word)}</button>
-                  <span class="rounded-lg px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset ${badgeColor}">${item.score}점</span>
-                  ${extraTag}
-                </div>
-                <div class="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                  <span class="font-mono text-indigo-600">[${escapeHtml(item.pron)}]</span>
-                  <span>·</span>
-                  <span class="truncate">${escapeHtml(item.domain)}</span>
+            <div class="rhyme-card flex flex-col justify-between rounded-xl border px-1.5 py-1.5 text-center ${cardTone}">
+              <div class="flex items-center justify-between gap-0.5 leading-none">
+                <span class="rounded px-1 py-[1px] text-[9px] font-extrabold ${badgeColor}">${item.score}</span>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" title="복사" data-copy="${escapeHtml(item.word)}" class="rounded p-0.5 text-slate-300 transition hover:bg-indigo-600 hover:text-white">
+                    <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                  <button type="button" title="즐겨찾기" data-fav-type="rhyme" data-fav-text="${escapeHtml(item.word)}" data-fav-meta="[${escapeHtml(item.pron)}] · ${escapeHtml(item.domain)}" class="text-[11px] leading-none transition ${starCls}">${saved ? '★' : '☆'}</button>
                 </div>
               </div>
-              <div class="flex shrink-0 items-center gap-1.5">
-                <button type="button" title="즐겨찾기" data-fav-type="rhyme" data-fav-text="${escapeHtml(item.word)}" data-fav-meta="[${escapeHtml(item.pron)}] · ${escapeHtml(item.domain)}" class="flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold transition ${starCls}">${saved ? '★' : '☆'}</button>
-                <button type="button" data-copy="${escapeHtml(item.word)}" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-indigo-600 hover:text-white">복사</button>
-              </div>
+              <button type="button" data-jump="${escapeHtml(jumpTarget)}" class="mt-1 w-full truncate text-[12.5px] font-extrabold leading-tight tracking-tight text-slate-900 hover:text-indigo-600 sm:text-[13.5px]">${escapeHtml(item.word)}</button>
+              <div class="mt-0.5 truncate text-[9px] leading-tight ${subTone}">${escapeHtml(subText)}</div>
             </div>
           `;
         }).join('');
@@ -2681,6 +2717,27 @@
           el.sentenceToneFilter.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
           renderSentences();
         });
+
+        if (el.xrayMeaningPreview) {
+          el.xrayMeaningPreview.addEventListener('click', () => {
+            el.xrayMeaningPreview.classList.toggle('truncate');
+          });
+        }
+
+        if (el.gridColsToggle) {
+          el.gridColsToggle.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-cols]');
+            if (!btn) return;
+            state.gridCols = Number(btn.dataset.cols) === 4 ? 4 : 5;
+            el.gridColsToggle.querySelectorAll('.cols-btn').forEach((b) => {
+              const active = Number(b.dataset.cols) === state.gridCols;
+              b.className = active
+                ? 'cols-btn active rounded-md bg-white px-1.5 py-0.5 text-indigo-700 shadow-sm'
+                : 'cols-btn rounded-md px-1.5 py-0.5 text-slate-500';
+            });
+            renderRhymes();
+          });
+        }
 
         el.copyXrayBtn.addEventListener('click', () => {
           if (!state.displayWord) return;
