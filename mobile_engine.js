@@ -705,7 +705,65 @@
     return res;
   }
 
+  const PRONOUN_WE_V38 = new Set('우리 저희 너희 그들 서로 모두 둘 다같이'.split(' '));
+  const PRONOUN_SELF_V38 = new Set('나 자신 본인 스스로'.split(' '));
+  const PRONOUN_OTHER_V38 = new Set('너 그대 당신 그 그녀 누구 누군가 아무나 타인 남 얘 걔 쟤'.split(' '));
+  const DAILY_TASK_V38 = new Set('청소 빨래 설거지 정리 정돈 요리 장보기 운동 헬스 요가 필라테스 러닝 조깅 등산 수영 공부 연습 복습 예습 과제 숙제 독서 다이어트 샤워 목욕 양치 세수 화장 준비 세차 수리 작업 편집 촬영 녹음 기록 메모 쇼핑 식단관리 홈트'.split(' '));
+  const WORK_EVENT_V38 = new Set('출근 퇴근 야근 이직 취업 입사 퇴사 승진 면접 합격 회의 미팅 발표 시험 수업 강의 회식 이사 결혼 졸업 입학 출장 업무 마감 개학 개강 종강'.split(' '));
+  const ABSTRACT_ACTION_V38 = new Set('선택 결정 도전 시도 노력 변화 성장 회복 시작 출발 도착 마무리 대화 소통 연락 약속 사과 화해 용서 이해 공감 고백 위로 응원 격려 축하 칭찬 질문 대답 다짐 결심 포기 반성 성찰 기다림 만남 재회 이별 방황 침묵 인내 집중 몰입 창작 표현 설명 비교 분석 평가 계획 상상 공상 기도 배려 존중 양보 협력 경쟁 실패 성공 실수 착오 극복 적응 독립 의존 투자 저축 소비 절약'.split(' '));
+  const INNER_ENTITY_V38 = new Set('영혼 정신 마음 심장 가슴 진심 본심 속마음 자존심 자존감 자신감 신념 가치관 이성 지성 감성 감수성 본능 직감 예감 육감 영감 양심 의지 존재 인생 생애 삶 운명 숙명 팔자 인연 악연 청춘 자유 해방 평화 안식 진실 거짓 비밀 환상 착각 낭만 순수 꿈 꿈결 소원 희망 용기 기적 우정 의리 신뢰 믿음 확신 열정 야망 욕심 욕망 집착 관용 정성 품위 품격 기품 고집 허세 가식 위선 상처 생채기 응어리 앙금 빈자리 빈방 빈손 공백 여백 균열 틈 신기루 물거품 파편 조각 잔해 흔적 자취 사랑 첫사랑 짝사랑 끝사랑 미소 웃음 눈물 한숨 성격 성품 본성 천성 기질 태도 자세'.split(' '));
+  const SURGING_EMOTION_V38 = new Set('그리움 외로움 슬픔 아픔 설렘 미련 후회 불안 걱정 두려움 고독 공허 허무 쓸쓸함 먹먹함 막막함 아득함 답답함 서운함 섭섭함 억울함 죄책감 부끄러움 분노 미움 질투 원망 우울 허전함 상실감 소외감 피로감 무력감 긴장감 조급함 초조함 권태 애수 비애 근심 시름 번민 고뇌 갈증 향수 안도 행복 기쁨 즐거움 감동 감사 고마움 미안함 여운 기억 추억 애틋함 간절함 다정함 따뜻함 포근함 차가움 서늘함 고요함 평온함 편안함 씁쓸함 뭉클함 애잔함 울컥함 허탈함 설움 서러움 속상함'.split(' '));
+
+  const EXTRA_CURATED_LYRICS_V38 = {
+    '청소': [
+      { text: '미뤄 두었던 방 청소를 끝내고 나니 복잡하던 머릿속도 조금은 정리된 기분이야', tone: 'daily', tag: '일상·정리' },
+      { text: '쌓여 있던 먼지랑 어제의 마음까지 오늘 청소하면서 다 털어 내고 싶어', tone: 'dawn', tag: '새벽·독백' },
+      { text: '별생각 없이 시작한 청소 덕분에 서랍 깊숙이 잊고 있던 사진 한 장을 찾았어', tone: 'echo', tag: '대화·여운' },
+      { text: '평소엔 미루기만 하던 청소를 끝내고 창문을 여니 밤공기가 유난히 시원해', tone: 'hook', tag: '내부라임: 청소 ↔ 평소' }
+    ],
+    '우리': [
+      { text: '세상이 아무리 빨리 변해도 우리만큼은 지금 이 온도 그대로였으면 좋겠어', tone: 'echo', tag: '대화·여운' },
+      { text: '서툴고 어설펐지만 함께 웃던 그 시절의 우리가 오늘따라 유난히 그리워', tone: 'dawn', tag: '새벽·독백' },
+      { text: '긴 말 하지 않아도 눈빛만으로 통하던 우리, 그 시간이 참 따뜻했지', tone: 'daily', tag: '구어체·일상' },
+      { text: '다시 처음부터 시작한다 해도 나는 망설임 없이 우리를 선택할 거야', tone: 'hook', tag: '진심·고백' }
+    ],
+    '영혼': [
+      { text: '겉으로 웃고 있어도 지쳐 버린 영혼은 결국 조용한 밤에 숨을 고르게 돼', tone: 'dawn', tag: '내면·독백' },
+      { text: '세상의 소음이 다 잦아든 새벽, 비로소 내 영혼이 하는 이야기가 들려', tone: 'echo', tag: '대화·여운' },
+      { text: '누구에게도 들키지 않게 깊숙이 숨겨 두었던 영혼의 결을 네가 먼저 알아봤어', tone: 'daily', tag: '감성·서정' },
+      { text: '영원보다 깊게 닮아 있던 우리의 영혼, 시간이 흘러도 쉽게 잊히지 않아', tone: 'hook', tag: '내부라임: 영혼 ↔ 영원' }
+    ]
+  };
+
+  function classifyRoleV38(pure, entry) {
+    if (!pure) return 'general';
+    if (PRONOUN_WE_V38.has(pure)) return 'pronoun_we';
+    if (PRONOUN_SELF_V38.has(pure)) return 'pronoun_self';
+    if (PRONOUN_OTHER_V38.has(pure)) return 'pronoun_other';
+    if (DAILY_TASK_V38.has(pure) || (pure.length >= 3 && /(청소|정리|관리|운동|공부|연습|준비|작업|촬영|편집|녹음)$/.test(pure))) return 'daily_task';
+    if (WORK_EVENT_V38.has(pure)) return 'work_event';
+    if (INNER_ENTITY_V38.has(pure)) return 'inner_entity';
+    if (SURGING_EMOTION_V38.has(pure)) return 'emotion';
+    if (ABSTRACT_ACTION_V38.has(pure)) return 'abstract_action';
+
+    const baseRole = entry ? (entry.role || 'general') : 'general';
+    if (baseRole === 'emotion' && !SURGING_EMOTION_V38.has(pure)) return 'inner_entity';
+    if (baseRole === 'general' && pure.length >= 2 && DB.wordMap.has(pure + '하다')) {
+      const dom = entry ? (entry.domain || '') : '';
+      if (dom === '도시·생활' || dom === '일상·사물') return 'daily_task';
+      return 'abstract_action';
+    }
+    if (baseRole === 'general' && entry) {
+      if (entry.domain === '음식·미각') return 'food';
+      if (entry.domain === '신체·감각') return 'body';
+      if (entry.domain === '빛·색·소리') return 'light_color';
+      if (entry.domain === '자연·계절') return 'plant_nature';
+    }
+    return baseRole;
+  }
+
   function generateSentences(displayWord, pure, rhymes, pInfo, mInfo, phInfo) {
+    if (!phInfo && EXTRA_CURATED_LYRICS_V38[pure]) return EXTRA_CURATED_LYRICS_V38[pure];
     if (!phInfo && DB.curatedLyrics[pure]) return DB.curatedLyrics[pure];
     const topR = (rhymes.find((r) => !r.isCompound && r.word !== displayWord && r.word !== pure) || {}).word || '';
     if (phInfo) {
@@ -752,10 +810,73 @@
     }
 
     const entry = DB.wordMap.get(pure);
-    const role = entry ? entry.role : 'general';
+    const role = classifyRoleV38(pure, entry);
     const ig = attachP(pure, '이/가'), ur = attachP(pure, '을/를'), ro = attachP(pure, '으로/로');
     const copula = hasBatchim(pure) ? (pure + '이었을지도') : (pure + '였을지도');
 
+    if (role === 'pronoun_we') {
+      const out = [
+        { text: '시간이 한참 흘러도 변하지 않는 ' + pure + '의 온도를 오래 지켜 가고 싶어', tone: 'echo', tag: '관계·여운' },
+        { text: '아무 말 없이 곁에 앉아만 있어도 마음이 놓이던 ' + pure + '의 그 오후가 생각나', tone: 'dawn', tag: '새벽·독백' },
+        { text: '세상이 조금 차갑게 느껴질 때마다 가장 먼저 떠오르는 건 결국 ' + pure, tone: 'daily', tag: '구어체·일상' }
+      ];
+      if (topR) out.push({ text: topR + ' 같은 거창한 말보다 지금 여기 함께 있는 ' + ig + ' 제일 소중해', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'pronoun_self') {
+      const out = [
+        { text: '남들 시선에 맞추느라 애쓰던 어제의 ' + ur + ' 오늘은 조금 안아 주고 싶어', tone: 'echo', tag: '내면·위로' },
+        { text: '조용한 밤이 오면 결국 가장 솔직하게 마주하게 되는 건 ' + pure + '더라', tone: 'dawn', tag: '새벽·독백' },
+        { text: '괜찮은 척 웃어넘기지 말고 오늘만큼은 ' + pure + '의 속도에 맞춰 걸어가 볼래', tone: 'daily', tag: '구어체·일상' }
+      ];
+      if (topR) out.push({ text: topR + ' 걱정일랑 내려놓고 오늘은 온전히 ' + ur + ' 위해 숨 쉬고 싶어', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'pronoun_other') {
+      const out = [
+        { text: '수많은 계절을 지나오면서도 끝내 잊지 못한 건 그날의 ' + pure, tone: 'dawn', tag: '관계·독백' },
+        { text: '아무렇지 않은 척 하루를 보내다 문득 ' + ur + ' 떠올리며 잠깐 멈춰 섰어', tone: 'echo', tag: '대화·여운' },
+        { text: '복잡한 하루 끝에서도 괜히 ' + pure + ' 생각에 한참을 머물게 돼', tone: 'daily', tag: '구어체·일상' }
+      ];
+      if (topR) out.push({ text: topR + ' 얘기를 꺼내다 결국 다시 마주하게 된 건 그날의 ' + pure, tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'daily_task') {
+      const out = [
+        { text: '미뤄 두었던 ' + ur + ' 끝내고 나니 복잡하던 머릿속도 조금은 가벼워졌어', tone: 'daily', tag: '일상·활동' },
+        { text: '별생각 없이 시작한 ' + ig + ' 생각보다 지친 마음을 조용히 달래 주더라', tone: 'echo', tag: '대화·여운' },
+        { text: '오늘만큼은 핑계 대지 말고 차분하게 ' + pure + '부터 천천히 해 볼래', tone: 'dawn', tag: '새벽·다짐' }
+      ];
+      if (topR) out.push({ text: topR + ' 생각은 잠시 접어 두고 오늘은 ' + pure + '에 온전히 집중해 보려 해', tone: 'hook', tag: '일상 내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'work_event') {
+      const out = [
+        { text: '숨 가쁘게 지나간 ' + pure + ' 끝에 창문을 여니 밤공기가 유난히 시원해', tone: 'daily', tag: '일상·하루' },
+        { text: '늘 반복되는 ' + pure + ' 속에서도 가끔은 작은 쉼표가 필요하더라', tone: 'echo', tag: '대화·여운' },
+        { text: '유난히 길게 느껴졌던 ' + ur + ' 마치고 돌아오는 길에 문득 네가 생각났어', tone: 'dawn', tag: '새벽·독백' }
+      ];
+      if (topR) out.push({ text: topR + ' 걱정은 잠시 내려놓고 오늘의 ' + ur + ' 담담히 마주해 볼래', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'inner_entity') {
+      const out = [
+        { text: '세상의 소음이 다 잦아든 밤이면 내 안에 남아 있던 ' + ur + ' 천천히 들여다보게 돼', tone: 'dawn', tag: '내면·독백' },
+        { text: '흔들리는 하루 끝에도 끝까지 지켜 내고 싶은 건 결국 나만의 ' + pure, tone: 'echo', tag: '대화·여운' },
+        { text: '아무에게도 쉽게 꺼내 보이지 않던 ' + ur + ' 네 앞에선 이상하게 숨길 수가 없어', tone: 'daily', tag: '감성·서정' }
+      ];
+      if (topR) out.push({ text: topR + ' 끝에 비로소 선명해지는 건 오래 지켜 온 나만의 ' + pure, tone: 'hook', tag: '내면 내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'abstract_action') {
+      const out = [
+        { text: '오래 망설이던 ' + ur + ' 끝내 마주하고 나니 어제보다 조금은 단단해진 기분이야', tone: 'daily', tag: '행위·다짐' },
+        { text: '조금은 서툰 ' + pure + '일지 몰라도 지금의 나에겐 꼭 필요했던 한 걸음이었어', tone: 'echo', tag: '대화·여운' },
+        { text: '거창한 이유 없이도 오늘의 ' + ig + ' 내일을 바꾸는 작은 계기가 될 거야', tone: 'dawn', tag: '새벽·독백' }
+      ];
+      if (topR) out.push({ text: topR + ' 사이에서 흔들리다 결국 내가 택한 건 솔직한 ' + pure, tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
     if (role === 'rest_travel') {
       return [
         { text: '달력에 표시해 둔 ' + pure + '만 기다리며 이번 주도 겨우 버텨 냈어', tone: 'daily', tag: '휴식·일상' },
@@ -775,14 +896,14 @@
     if (role === 'plant_nature') {
       return [
         { text: '오래된 담장 너머로 무성하게 얽힌 ' + pure + ' 사이로 계절이 스쳐 가', tone: 'dawn', tag: '자연·독백' },
-        { text: '골목 모퉁이에서 마주친 ' + pure + ' 하나에 문득 발걸음을 멈췄어', tone: 'daily', tag: '구어체·일상' },
+        { text: '골목 모퉁이에서 마주친 ' + pure + ' 앞에서 문득 발걸음을 멈췄어', tone: 'daily', tag: '구어체·일상' },
         { text: '말없이 계절을 견뎌 내며 조용히 피어난 ' + ig + ' 오늘따라 유난히 예뻐', tone: 'echo', tag: '대화·여운' }
       ];
     }
     if (role === 'sound_music') {
       const out = [
         { text: '잠 못 이루던 밤마다 귓가에 잔잔히 맴돌던 ' + ig + ' 아직도 생각나', tone: 'dawn', tag: '소리·독백' },
-        { text: '아무 말 없이 조용히 흘러나오던 ' + pure + ' 하나에 굳어 있던 마음이 스르르 놓였어', tone: 'echo', tag: '대화·여운' },
+        { text: '아무 말 없이 조용히 흘러나오던 ' + pure + ' 덕분에 굳어 있던 마음이 스르르 놓였어', tone: 'echo', tag: '대화·여운' },
         { text: '가끔은 예전에 들었던 ' + pure + '처럼 나를 편하게 감싸 주는 목소리가 그리워', tone: 'daily', tag: '구어체·일상' }
       ];
       if (topR) out.push({ text: '어린 날의 ' + topR + ' 기억과 함께 문득 귓가에 맴도는 작은 ' + pure, tone: 'hook', tag: '소리 내부라임: ' + pure + ' ↔ ' + topR });
@@ -800,6 +921,27 @@
         { text: '설명하려 할수록 멀어지는 이 ' + ur + ' 그저 노래에 담아 불러 봐', tone: 'dawn', tag: '감정·독백' },
         { text: ig + ' 밀려오는 밤이면 괜히 옛날 사진첩을 넘겨 보게 돼', tone: 'daily', tag: '구어체·일상' },
         { text: '시간이 흐르면 무뎌질 줄 알았던 ' + ig + ' 오늘따라 더 선명해', tone: 'echo', tag: '대화·여운' }
+      ];
+    }
+    if (role === 'food') {
+      return [
+        { text: '지친 퇴근길에 따뜻한 ' + pure + ' 한 그릇이면 굳어 있던 마음이 조금 풀려', tone: 'daily', tag: '일상·위로' },
+        { text: '마주 앉아 ' + ur + ' 나눠 먹으며 별것 아닌 얘기로 웃던 밤이 그리워', tone: 'echo', tag: '대화·여운' },
+        { text: '혼자 먹는 ' + pure + '보다 네가 좋아하던 그 맛이 자꾸 생각나', tone: 'dawn', tag: '새벽·독백' }
+      ];
+    }
+    if (role === 'body') {
+      return [
+        { text: '차가운 밤바람 속에서 조용히 마주했던 너의 ' + pure, tone: 'dawn', tag: '신체·감각' },
+        { text: '아무 말 하지 않아도 네 ' + pure + '에서 진심이 다 느껴졌어', tone: 'daily', tag: '구어체·일상' },
+        { text: pure + '에 스치던 그날의 온기를 아직도 잊지 못해', tone: 'echo', tag: '대화·여운' }
+      ];
+    }
+    if (role === 'light_color') {
+      return [
+        { text: '창문을 열자마자 방 안 가득 번져 오던 그 ' + pure + '의 분위기가 참 좋아', tone: 'daily', tag: '빛·감각' },
+        { text: ro + ' 물들어 가던 저녁 하늘 아래 우리 둘이 말없이 서 있었지', tone: 'dawn', tag: '새벽·독백' },
+        { text: '계절이 바뀔 때마다 제일 먼저 떠오르는 건 그날의 ' + pure, tone: 'echo', tag: '대화·여운' }
       ];
     }
     if (role === 'place') {
@@ -832,11 +974,11 @@
       ];
     }
     const out = [
-      { text: '문득 떠오른 ' + pure + ' 하나가 오늘 하루의 분위기를 다 바꿔 놓았어', tone: 'dawn', tag: '새벽·독백' },
-      { text: '별생각 없이 지나치던 ' + ur + ' 오늘은 괜히 한 번 더 들여다보게 돼', tone: 'daily', tag: '구어체·일상' },
-      { text: '남들에겐 사소한 ' + pure + '일지 몰라도 내겐 오래 기억될 장면이야', tone: 'echo', tag: '대화·여운' }
+      { text: '평소엔 무심코 지나쳤던 ' + ig + ' 오늘따라 이상하게 오래 마음에 남네', tone: 'dawn', tag: '새벽·독백' },
+      { text: '별생각 없이 스쳐 지나던 ' + ur + ' 오늘은 괜히 한 번 더 들여다보게 돼', tone: 'daily', tag: '구어체·일상' },
+      { text: '남들에겐 평범한 ' + pure + '일지 몰라도 나에겐 유난히 또렷하게 기억돼', tone: 'echo', tag: '대화·여운' }
     ];
-    if (topR) out.push({ text: topR + ' 얘기를 꺼내다 문득 다시 떠오른 ' + pure, tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+    if (topR) out.push({ text: topR + ' 얘기를 나누다 문득 다시 꺼내 보게 된 ' + pure, tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
     return out;
   }
 
@@ -952,7 +1094,7 @@
         JSON.stringify({
           status: 'ok',
           word_count: DB.wordCount || 13000,
-          engine: DB.ready ? '모바일 오프라인 엔진 (v3.7)' : '모바일 사전 불러오는 중...'
+          engine: DB.ready ? '모바일 오프라인 엔진 (v3.8)' : '모바일 사전 불러오는 중...'
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
