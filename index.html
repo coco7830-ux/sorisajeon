@@ -48,15 +48,13 @@
   <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-3 py-2 sm:px-6 sm:py-3">
       <div class="flex items-center gap-2">
-        <div class="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm sm:h-9 sm:w-9 sm:rounded-2xl">
-          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-          </svg>
+        <div class="h-8 w-8 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-indigo-100 sm:h-10 sm:w-10 sm:rounded-2xl">
+          <img src="./icon-192.png" alt="소리사전 로고" class="h-full w-full object-cover" />
         </div>
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">소리사전 Pro</h1>
-            <span class="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200">v3.8</span>
+            <span class="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200" data-layout="v39-clean4">v3.9</span>
           </div>
           <p class="hidden text-[11px] text-slate-500 sm:block">69,000+ 일상어 우선 라임 · 오프라인 모바일 앱</p>
         </div>
@@ -214,10 +212,7 @@
             <div class="flex items-center gap-1.5">
               <h3 id="rhymeTitle" class="text-xs font-extrabold text-slate-800 sm:text-sm">유사 발음 · 연음</h3>
               <span id="rhymeCountBadge" class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">0개</span>
-              <div id="gridColsToggle" class="ml-0.5 inline-flex items-center rounded-lg bg-slate-100 p-0.5 text-[10px] font-bold sm:hidden" title="한 줄 개수 조절">
-                <button type="button" data-cols="4" class="cols-btn rounded-md px-1.5 py-0.5 text-slate-500">4열</button>
-                <button type="button" data-cols="5" class="cols-btn active rounded-md bg-white px-1.5 py-0.5 text-indigo-700 shadow-sm">5열</button>
-              </div>
+              <div id="gridColsToggle" class="hidden"></div>
             </div>
             <div class="flex items-center gap-1.5">
               <label for="rhymeMinScore" class="text-[11px] font-semibold text-slate-500">유사도</label>
@@ -244,7 +239,7 @@
             <button type="button" data-mood="verb" class="pill-btn shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600">동사</button>
           </div>
 
-          <div id="rhymeGrid" class="mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-6 lg:grid-cols-7 sm:gap-1.5"></div>
+          <div id="rhymeGrid" class="mt-2.5 grid grid-cols-4 gap-1.5 sm:grid-cols-4 sm:gap-2"></div>
         </div>
       </section>
 
@@ -2100,7 +2095,7 @@
         sentences: [],
         activeTab: 'rhyme',
         minScore: 75,
-        gridCols: 5,
+        gridCols: 4,
         swapFilter: 'all',
         moodFilter: 'all',
         toneFilter: 'all',
@@ -2364,13 +2359,11 @@
           el.gridColsToggle.classList.toggle('hidden', isPhrase);
         }
 
-        // 그리드 열 수 적용 (일반 단어: 4열 또는 5열 선택 / 2어절: 2열)
+        // 그리드 열 수 고정 (일반 단어: 깔끔한 4열 / 2어절: 2열)
         if (isPhrase) {
           el.rhymeGrid.className = 'mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4';
-        } else if (state.gridCols === 4) {
-          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-7';
         } else {
-          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-5 gap-1 sm:grid-cols-6 lg:grid-cols-7 sm:gap-1.5';
+          el.rhymeGrid.className = 'mt-2.5 grid grid-cols-4 gap-1.5 sm:grid-cols-4 sm:gap-2';
         }
 
         let list = state.rhymes.filter((r) => r.score >= state.minScore);
@@ -2407,28 +2400,20 @@
             ? 'text-amber-500'
             : 'text-slate-300 hover:text-amber-500';
 
-          const subText = item.pron && item.pron !== item.word
-            ? `[${item.pron}]`
-            : item.isCompound
-              ? '복합어'
-              : String(item.domain || '').split('·')[0];
-          const subTone = item.pron && item.pron !== item.word ? 'font-mono text-indigo-500/90' : 'text-slate-400';
-
           return `
-            <div class="rhyme-card flex flex-col justify-between rounded-xl border px-1.5 py-1.5 text-center ${cardTone}">
+            <div class="rhyme-card flex flex-col justify-between rounded-xl border px-2 py-2 text-center ${cardTone}">
               <div class="flex items-center justify-between gap-0.5 leading-none">
-                <span class="rounded px-1 py-[1px] text-[9px] font-extrabold ${badgeColor}">${item.score}</span>
+                <span class="rounded px-1 py-[1px] text-[9.5px] font-extrabold ${badgeColor}">${item.score}</span>
                 <div class="flex items-center gap-0.5">
                   <button type="button" title="복사" data-copy="${escapeHtml(item.word)}" class="rounded p-0.5 text-slate-300 transition hover:bg-indigo-600 hover:text-white">
                     <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                   </button>
-                  <button type="button" title="즐겨찾기" data-fav-type="rhyme" data-fav-text="${escapeHtml(item.word)}" data-fav-meta="[${escapeHtml(item.pron)}] · ${escapeHtml(item.domain)}" class="text-[11px] leading-none transition ${starCls}">${saved ? '★' : '☆'}</button>
+                  <button type="button" title="즐겨찾기" data-fav-type="rhyme" data-fav-text="${escapeHtml(item.word)}" data-fav-meta="${escapeHtml(item.domain)}" class="text-[11px] leading-none transition ${starCls}">${saved ? '★' : '☆'}</button>
                 </div>
               </div>
-              <button type="button" data-jump="${escapeHtml(jumpTarget)}" class="mt-1 w-full truncate text-[12.5px] font-extrabold leading-tight tracking-tight text-slate-900 hover:text-indigo-600 sm:text-[13.5px]">${escapeHtml(item.word)}</button>
-              <div class="mt-0.5 truncate text-[9px] leading-tight ${subTone}">${escapeHtml(subText)}</div>
+              <button type="button" data-jump="${escapeHtml(jumpTarget)}" class="mt-1.5 mb-0.5 w-full truncate text-[13.5px] font-extrabold leading-tight tracking-tight text-slate-900 hover:text-indigo-600 sm:text-[14.5px]">${escapeHtml(item.word)}</button>
             </div>
           `;
         }).join('');

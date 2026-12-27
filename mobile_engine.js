@@ -40,6 +40,12 @@
   const S_IRREG = new Set('잇다 짓다 붓다 긋다 낫다 젓다'.split(' '));
   const REU_IRREG = new Set('모르다 부르다 흐르다 오르다 고르다 다르다 빠르다 마르다 자르다 누르다 기르다 이르다 서두르다 머무르다'.split(' '));
   const BAN_WORDS = new Set(['팔팔']);
+  const NICHE_RARE_V39 = new Set('매너티 해넘이 바지걸이 우파루파 개복치 상괭이 후투티 오리너구리 프레리독 만타가오리 말미잘 불가사리 알바트로스 스라소니 왈라비 웜뱃 도롱뇽 두더지 버팔로 가젤 펠리컨 모란앵무 왕관앵무 범고래 혹등고래 벨루가 백상아리 고래상어 흰동가리 장수하늘소 게코 이구아나 성게 해삼 카피바라 친칠라 기니피그 페럿 족제비 오소리 뱁새 딱따구리'.split(' '));
+  const EXTRA_CURATED_SIMILAR_V39 = {
+    '배터리': { '갤러리':95,'대머리':93,'테라피':91,'메모리':89,'패밀리':88,'메아리':87,'제자리':86,'에너지':85,'개나리':84,'개구리':83,'멜로디':82,'레시피':82,'캐리어':81,'캐릭터':80 },
+    '대머리': { '배터리':93,'갤러리':92,'메아리':90,'제자리':89,'개나리':88,'개구리':87,'테라피':86,'메모리':85,'패밀리':84,'목소리':83,'잔소리':82,'세월이':81 },
+    '체리': { '젤리':95,'베리':94,'케미':91,'데뷔':90,'제비':90,'예비':89,'대비':88,'페리':86,'헤매':82,'설레':81,'매력':80 }
+  };
   const AWKWARD_GEN_ENDINGS = ['나', '까', '라', '마'];
 
   const PARTICLE_SPECS = [
@@ -186,7 +192,9 @@
         else if (exactCho >= n - 1 && closeCoda >= n - 1 && n >= 3 && avgV >= 0.72) score += 3.0;
       }
       if (n >= 3 && exactV === n && lastJ >= 0.80) {
-        score += (firstC >= 0.78 ? 5.5 : 3.0);
+        if (firstC >= 0.78) score += 5.5;
+        else if (choMis < n) score += 2.5;
+        else score -= 3.5;
       }
       if (lastV < 0.65) {
         let pen = (0.65 - lastV) * 32.0 + 3.0;
@@ -208,7 +216,7 @@
         const w = i === shorter.length - 1 ? 1.35 : 1.0;
         eTot += sylSim(shorter[i], longer[i + 1]) * w; eW += w;
       }
-      eScore = (eTot / eW) * 93.0;
+      eScore = (eTot / eW) * 81.0;
     }
     let best = Math.max(rScore, eScore);
     const lv = vSim(shorter[shorter.length-1].jung, longer[longer.length-1].jung);
@@ -452,7 +460,7 @@
     const pure = extractPure(word), pron = toPron(pure), tSyls = decomposeWord(pron);
     if (!tSyls.length) return [];
 
-    const curated = DB.curatedSimilar[pure] || {};
+    const curated = Object.assign({}, DB.curatedSimilar[pure] || {}, EXTRA_CURATED_SIMILAR_V39[pure] || {});
     const lens = [tSyls.length, tSyls.length + 1];
     if (tSyls.length > 2) lens.push(tSyls.length - 1);
     const cands = getFastCandidates(pron, lens, Boolean(opts.noGenerated), pure);
@@ -489,10 +497,14 @@
           else adj -= 3.5;
         }
         if (cand.isNnp || DB.nonLyricProper.has(cand.word)) adj -= 13.0;
+        if (NICHE_RARE_V39.has(cand.word)) adj -= 12.0;
         if (cand.isBuiltin && !cand.isGen) {
-          adj += 3.0;
-          if (cand.freq >= 4.2) adj += 2.0;
-          else if (cand.freq >= 3.4) adj += 1.0;
+          if (!NICHE_RARE_V39.has(cand.word)) {
+            if (cand.freq >= 4.2) adj += 5.0;
+            else if (cand.freq >= 3.4) adj += 4.0;
+            else if (cand.freq >= 2.6 || cand.freq === 0) adj += 2.0;
+            else adj -= 3.0;
+          }
         } else {
           if (cand.freq >= 4.5) adj += 2.5;
           else if (cand.freq >= 3.8) adj += 1.0;
@@ -712,6 +724,10 @@
   const WORK_EVENT_V38 = new Set('출근 퇴근 야근 이직 취업 입사 퇴사 승진 면접 합격 회의 미팅 발표 시험 수업 강의 회식 이사 결혼 졸업 입학 출장 업무 마감 개학 개강 종강'.split(' '));
   const ABSTRACT_ACTION_V38 = new Set('선택 결정 도전 시도 노력 변화 성장 회복 시작 출발 도착 마무리 대화 소통 연락 약속 사과 화해 용서 이해 공감 고백 위로 응원 격려 축하 칭찬 질문 대답 다짐 결심 포기 반성 성찰 기다림 만남 재회 이별 방황 침묵 인내 집중 몰입 창작 표현 설명 비교 분석 평가 계획 상상 공상 기도 배려 존중 양보 협력 경쟁 실패 성공 실수 착오 극복 적응 독립 의존 투자 저축 소비 절약'.split(' '));
   const INNER_ENTITY_V38 = new Set('영혼 정신 마음 심장 가슴 진심 본심 속마음 자존심 자존감 자신감 신념 가치관 이성 지성 감성 감수성 본능 직감 예감 육감 영감 양심 의지 존재 인생 생애 삶 운명 숙명 팔자 인연 악연 청춘 자유 해방 평화 안식 진실 거짓 비밀 환상 착각 낭만 순수 꿈 꿈결 소원 희망 용기 기적 우정 의리 신뢰 믿음 확신 열정 야망 욕심 욕망 집착 관용 정성 품위 품격 기품 고집 허세 가식 위선 상처 생채기 응어리 앙금 빈자리 빈방 빈손 공백 여백 균열 틈 신기루 물거품 파편 조각 잔해 흔적 자취 사랑 첫사랑 짝사랑 끝사랑 미소 웃음 눈물 한숨 성격 성품 본성 천성 기질 태도 자세'.split(' '));
+  const APPEARANCE_TRAIT_V39 = new Set('대머리 민머리 곱슬머리 단발머리 반삭 삭발 흰머리 새치 탈모 주름 주근깨 기미 점 수염 콧수염 턱수염 쌍꺼풀 다크서클 뱃살 흉터 여드름 뾰루지 물집 굳은살 사마귀'.split(' '));
+  const FRUIT_DESSERT_V39 = new Set('체리 딸기 사과 배 귤 오렌지 한라봉 레몬 라임 자몽 포도 샤인머스캣 블루베리 복숭아 자두 살구 수박 참외 멜론 바나나 파인애플 망고 키위 감 홍시 곶감 석류 무화과 아보카도 과일 베리 젤리 푸딩 사탕 초콜릿 과자 쿠키 마카롱 케이크 치즈케이크 티라미수 브라우니 스콘 머핀 와플 크로플 팬케이크 도넛 츄러스 타르트 아이스크림 젤라또 빙수 팥빙수 요거트 빵 식빵 바게트 크루아상 베이글 소금빵 단팥빵 크림빵 붕어빵 호떡 디저트 간식 후식 감자칩 팝콘 아몬드 호두 땅콩 떡 인절미 송편 약과'.split(' '));
+  const DRINK_BEVERAGE_V39 = new Set('음료 물 생수 탄산수 커피 아메리카노 라떼 카페라떼 바닐라라떼 카푸치노 카페모카 콜드브루 에스프레소 드립커피 녹차 홍차 얼그레이 캐모마일 페퍼민트 유자차 생강차 대추차 레몬차 매실차 보리차 밀크티 버블티 코코아 핫초코 에이드 주스 스무디 쉐이크 콜라 사이다 식혜 수정과 미숫가루 우유 두유 바나나우유 소주 맥주 막걸리 와인 샴페인 위스키 하이볼 칵테일 아아 뜨아 말차라떼 아인슈페너 플랫화이트 차 술'.split(' '));
+  const WARM_BOWL_FOOD_V39 = new Set('국 찌개 탕 전골 죽 누룽지 밥 쌀밥 현미밥 볶음밥 비빔밥 덮밥 제육덮밥 카레 오므라이스 김치찌개 된장찌개 순두부찌개 부대찌개 청국장 미역국 콩나물국 육개장 갈비탕 설렁탕 곰탕 삼계탕 감자탕 순대국 국밥 어묵탕 샤브샤브 라면 컵라면 짜장면 짬뽕 마라탕 칼국수 수제비 잔치국수 냉면 쫄면 우동 소바 라멘 파스타 스파게티 리조또'.split(' '));
   const SURGING_EMOTION_V38 = new Set('그리움 외로움 슬픔 아픔 설렘 미련 후회 불안 걱정 두려움 고독 공허 허무 쓸쓸함 먹먹함 막막함 아득함 답답함 서운함 섭섭함 억울함 죄책감 부끄러움 분노 미움 질투 원망 우울 허전함 상실감 소외감 피로감 무력감 긴장감 조급함 초조함 권태 애수 비애 근심 시름 번민 고뇌 갈증 향수 안도 행복 기쁨 즐거움 감동 감사 고마움 미안함 여운 기억 추억 애틋함 간절함 다정함 따뜻함 포근함 차가움 서늘함 고요함 평온함 편안함 씁쓸함 뭉클함 애잔함 울컥함 허탈함 설움 서러움 속상함'.split(' '));
 
   const EXTRA_CURATED_LYRICS_V38 = {
@@ -732,6 +748,24 @@
       { text: '세상의 소음이 다 잦아든 새벽, 비로소 내 영혼이 하는 이야기가 들려', tone: 'echo', tag: '대화·여운' },
       { text: '누구에게도 들키지 않게 깊숙이 숨겨 두었던 영혼의 결을 네가 먼저 알아봤어', tone: 'daily', tag: '감성·서정' },
       { text: '영원보다 깊게 닮아 있던 우리의 영혼, 시간이 흘러도 쉽게 잊히지 않아', tone: 'hook', tag: '내부라임: 영혼 ↔ 영원' }
+    ],
+    '배터리': [
+      { text: '하루 종일 버텨 내느라 내 마음의 배터리도 어느새 빨간불이 켜졌어', tone: 'daily', tag: '일상·공감' },
+      { text: '충전 없이 달려온 밤, 방전 직전의 배터리처럼 잠시 멈춰 숨을 골라', tone: 'dawn', tag: '새벽·독백' },
+      { text: '네 목소리 한 통이면 바닥났던 내 배터리도 금세 다시 채워지더라', tone: 'echo', tag: '대화·여운' },
+      { text: '갤러리 속 지난 사진들을 넘기다 보니 휴대폰 배터리보다 내 마음이 먼저 닳아', tone: 'hook', tag: '내부라임: 배터리 ↔ 갤러리' }
+    ],
+    '대머리': [
+      { text: '거울 앞에서 괜히 웃어넘겼지만, 세월이 남겨 둔 대머리마저 이제는 정이 들었어', tone: 'daily', tag: '구어체·일상' },
+      { text: '화려한 겉모습보다 대머리라도 당당하게 웃는 그 사람이 훨씬 멋지더라', tone: 'echo', tag: '대화·여운' },
+      { text: '모자 속에 감추려 애쓰던 날도 있었지만 이제는 대머리인 채로 바람을 맞아', tone: 'dawn', tag: '새벽·독백' },
+      { text: '쉽게 닳아 버릴 겉치레보다 대머리여도 변치 않는 진심이 오래 남더라', tone: 'hook', tag: '진심·여운' }
+    ],
+    '체리': [
+      { text: '새콤달콤한 체리 한 알에 지쳐 있던 오후 기분이 금세 환해졌어', tone: 'daily', tag: '과일·일상' },
+      { text: '붉게 익은 체리처럼 유난히 선명하게 남아 있는 그 여름날의 기억', tone: 'dawn', tag: '감성·독백' },
+      { text: '케이크 위에 올라간 작은 체리 하나도 늘 나한테 먼저 양보해 주던 너', tone: 'echo', tag: '대화·여운' },
+      { text: '젤리처럼 말랑했던 그 오후, 체리 향이 번지던 골목이 아직도 생각나', tone: 'hook', tag: '내부라임: 체리 ↔ 젤리' }
     ]
   };
 
@@ -740,6 +774,10 @@
     if (PRONOUN_WE_V38.has(pure)) return 'pronoun_we';
     if (PRONOUN_SELF_V38.has(pure)) return 'pronoun_self';
     if (PRONOUN_OTHER_V38.has(pure)) return 'pronoun_other';
+    if (APPEARANCE_TRAIT_V39.has(pure)) return 'appearance_trait';
+    if (FRUIT_DESSERT_V39.has(pure)) return 'fruit_dessert';
+    if (DRINK_BEVERAGE_V39.has(pure)) return 'drink_beverage';
+    if (WARM_BOWL_FOOD_V39.has(pure) || (pure.length >= 2 && /(국|찌개|탕|죽|밥|면|우동|라멘|국수)$/.test(pure) && entry && entry.domain === '음식·미각')) return 'warm_bowl_food';
     if (DAILY_TASK_V38.has(pure) || (pure.length >= 3 && /(청소|정리|관리|운동|공부|연습|준비|작업|촬영|편집|녹음)$/.test(pure))) return 'daily_task';
     if (WORK_EVENT_V38.has(pure)) return 'work_event';
     if (INNER_ENTITY_V38.has(pure)) return 'inner_entity';
@@ -748,13 +786,14 @@
 
     const baseRole = entry ? (entry.role || 'general') : 'general';
     if (baseRole === 'emotion' && !SURGING_EMOTION_V38.has(pure)) return 'inner_entity';
+    if (baseRole === 'food') return 'general_food';
     if (baseRole === 'general' && pure.length >= 2 && DB.wordMap.has(pure + '하다')) {
       const dom = entry ? (entry.domain || '') : '';
       if (dom === '도시·생활' || dom === '일상·사물') return 'daily_task';
       return 'abstract_action';
     }
     if (baseRole === 'general' && entry) {
-      if (entry.domain === '음식·미각') return 'food';
+      if (entry.domain === '음식·미각') return 'general_food';
       if (entry.domain === '신체·감각') return 'body';
       if (entry.domain === '빛·색·소리') return 'light_color';
       if (entry.domain === '자연·계절') return 'plant_nature';
@@ -923,9 +962,43 @@
         { text: '시간이 흐르면 무뎌질 줄 알았던 ' + ig + ' 오늘따라 더 선명해', tone: 'echo', tag: '대화·여운' }
       ];
     }
-    if (role === 'food') {
+    if (role === 'appearance_trait') {
+      const out = [
+        { text: '거울 속에 비친 ' + pure + '마저 이제는 내가 살아온 시간의 흔적 같아', tone: 'dawn', tag: '외모·일상' },
+        { text: '남들 시선에 괜히 신경 쓰이던 ' + ig + ' 오늘은 조금 덜 낯설게 느껴져', tone: 'daily', tag: '구어체·일상' },
+        { text: '애써 가리려던 ' + ur + ' 있는 그대로 받아들이니 마음이 한결 편해졌어', tone: 'echo', tag: '대화·여운' }
+      ];
+      if (topR) out.push({ text: topR + '처럼 쉽게 지나갈 겉모습보다 ' + pure + '마저 웃어넘기는 여유가 좋아', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'fruit_dessert') {
+      const out = [
+        { text: '지친 오후에 달콤한 ' + pure + ' 하나 꺼내 먹으니 굳어 있던 기분이 조금 풀려', tone: 'daily', tag: '과일·디저트' },
+        { text: '네가 좋아하던 ' + ur + ' 볼 때마다 괜히 같이 웃던 그날이 떠올라', tone: 'echo', tag: '대화·여운' },
+        { text: '별일 없는 주말에 ' + pure + ' 사 들고 집에 돌아오는 길이 참 소소하게 행복해', tone: 'dawn', tag: '일상·여유' }
+      ];
+      if (topR) out.push({ text: topR + ' 같은 달콤한 기억 속에 유난히 선명하게 남은 ' + pure + ' 향기', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'drink_beverage') {
+      const out = [
+        { text: '잠시 숨 돌리고 싶은 오후, ' + pure + ' 한 잔 앞에 두고 창밖을 바라봐', tone: 'dawn', tag: '음료·여유' },
+        { text: '마주 앉아 ' + ur + ' 나누며 별것 아닌 얘기로 밤새 웃던 날이 그리워', tone: 'echo', tag: '대화·여운' },
+        { text: '피곤한 하루 끝에 마시는 ' + pure + ' 한 모금이 생각보다 큰 위로가 돼', tone: 'daily', tag: '구어체·일상' }
+      ];
+      if (topR) out.push({ text: topR + ' 얘기로 밤을 채우던 날, 테이블 위에 놓여 있던 ' + pure + ' 한 잔', tone: 'hook', tag: '내부라임: ' + pure + ' ↔ ' + topR });
+      return out;
+    }
+    if (role === 'warm_bowl_food') {
       return [
-        { text: '지친 퇴근길에 따뜻한 ' + pure + ' 한 그릇이면 굳어 있던 마음이 조금 풀려', tone: 'daily', tag: '일상·위로' },
+        { text: '지친 퇴근길에 따뜻한 ' + pure + ' 한 그릇이면 굳어 있던 마음이 조금 풀려', tone: 'daily', tag: '음식·위로' },
+        { text: '마주 앉아 ' + ur + ' 나눠 먹으며 별것 아닌 얘기로 웃던 밤이 그리워', tone: 'echo', tag: '대화·여운' },
+        { text: '혼자 먹는 ' + pure + '보다 네가 좋아하던 그 맛이 자꾸 생각나', tone: 'dawn', tag: '새벽·독백' }
+      ];
+    }
+    if (role === 'general_food' || role === 'food') {
+      return [
+        { text: '지친 퇴근길에 맛있는 ' + pure + ' 생각만 해도 굳어 있던 마음이 조금 풀려', tone: 'daily', tag: '음식·일상' },
         { text: '마주 앉아 ' + ur + ' 나눠 먹으며 별것 아닌 얘기로 웃던 밤이 그리워', tone: 'echo', tag: '대화·여운' },
         { text: '혼자 먹는 ' + pure + '보다 네가 좋아하던 그 맛이 자꾸 생각나', tone: 'dawn', tag: '새벽·독백' }
       ];
@@ -1061,6 +1134,18 @@
         }
       } catch (e) {}
 
+      // v3.9 런타임 보강 어휘 (mobile_dict.json 재추출 없이 즉시 반영)
+      const v39Seeds = '배터리 갤러리 메모리 패밀리 테라피 에너지 캐리어 멜로디 레시피 캐릭터 캘린더 대머리 체리 젤리 베리 케미 데뷔 페리 제비 예비 대비'.split(' ');
+      for (const sw of v39Seeds) {
+        if (!DB.wordMap.has(sw)) {
+          const sp = toPron(sw), sv = getVowels(sp);
+          addEntryToIndex({
+            word: sw, pron: sp, len: sp.length, vowels: sv, lastV: sv ? sv[sv.length - 1] : '',
+            cho: getCho(sw), endPron: sp[sp.length - 1] || '', domain: '일상·사물', freq: 4.4,
+            isGen: false, isNnp: false, isBuiltin: true, isMm: false, isIc: false, prio: 22, role: 'general'
+          });
+        }
+      }
       buildInflectionMap();
       DB.wordCount = DB.wordMap.size;
       DB.ready = true;
@@ -1094,7 +1179,7 @@
         JSON.stringify({
           status: 'ok',
           word_count: DB.wordCount || 13000,
-          engine: DB.ready ? '모바일 오프라인 엔진 (v3.8)' : '모바일 사전 불러오는 중...'
+          engine: DB.ready ? '모바일 오프라인 엔진 (v3.9)' : '모바일 사전 불러오는 중...'
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );

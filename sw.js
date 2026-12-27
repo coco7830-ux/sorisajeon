@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sorisajeon-pro-v39';
+const CACHE_NAME = 'sorisajeon-pro-v40';
 const CORE_ASSETS = [
   './',
   './index.html',
